@@ -1,0 +1,2341 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; frame-src 'self' about:; object-src 'none'; img-src 'none'; font-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>좌석 배치도 편집기</title>
+<style>.diagram { width:1200px; position:relative; transform-origin:0 0; background-color:#fff; background-image:radial-gradient(circle,#dfe6e5 .8px,transparent 1px); background-size:18px 18px; color:#202d30; overflow:hidden; isolation:isolate; font:15px/1.4 var(--font); text-align:left }
+.part { position:absolute; display:flex; align-items:center; justify-content:center; z-index:2; --line:#afc6c1; --tint:#f3f8f7; --strong:#155749; --side:#367668; color:#202d30; text-align:center; overflow-wrap:anywhere; word-break:keep-all }
+.part.tone-blue { --line:#b4c0cd; --tint:#f3f6f9; --strong:#395570; --side:#5a748d }
+.part.tone-dark { --line:#293f3e; --tint:#293f3e; --strong:white; --side:#293f3e; color:white }
+.part.tone-sand { --line:#c9bda7; --tint:#faf7f0; --strong:#695e48; --side:#918470 }
+.part.tone-gray { --line:#b2bfcb; --tint:#f4f6f7; --strong:#415a66; --side:#8997a4 }
+.part.tone-plain { --line:#bac7c6; --tint:white; --strong:#374d49; --side:#879b98 }
+.part .content { width:100%; flex:none; position:relative; margin:0; transform-origin:center }
+.part:not(.room):not(.outline) { overflow:hidden }
+.part .ident { display:flex; align-items:baseline; justify-content:center; column-gap:6px; row-gap:2px; flex-wrap:wrap; line-height:1.25 }
+.part .ident strong { font-size:17px; font-weight:735; letter-spacing:.015em }
+.part .role { font-size:12.5px; color:#4f6264; font-weight:500; letter-spacing:-.02em }
+.part .tag, .roster .tag { display:inline-block; color:var(--strong); font-size:11px; line-height:17px; font-weight:650; padding:0 5px; border:1px solid var(--line); background:#ffffffb5; border-radius:2px; align-self:center }
+.part .duty { color:#445960; font-size:12px; letter-spacing:-.025em; font-weight:450; line-height:1.36 }
+.part .phone { display:inline-flex; gap:5px; align-items:center; color:var(--strong); font:600 15px/1.15 Arial,sans-serif; letter-spacing:.025em; max-width:100%; overflow-wrap:anywhere }
+.part.wide .phone {max-width:125px}
+.part .phone:before { content:"내선"; font:500 11.5px/1 var(--font); letter-spacing:-.03em; opacity:.87 }
+.part.tone-dark .role,.part.tone-dark .duty { color:#deebe9 }
+.part.tone-dark .tag { color:white; border-color:#a7bfba; background:transparent }
+.part.seat,.part.contacts { border:1px solid var(--line); background:var(--tint); padding:5px; border-radius:1px }
+.part.tight .content { display:flex; flex-direction:column; gap:5px; align-items:center }
+.part.small { padding:5px 3px }
+.part.small .ident { column-gap:4px }
+.part.small .duty { letter-spacing:-.04em }
+.part.small .tag { font-size:10px; line-height:14px; padding-inline:3px }
+.part.wide { padding:8px 15px; border-left:4px solid var(--side); text-align:left }
+.part.wide .content { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 6px; align-items:center }
+.part.wide .ident { justify-content:start; column-gap:8px; grid-column:1 }
+.part.wide .ident strong { font-size:19px; font-weight:740 }
+.part.wide .role { font-size:14px }
+.part.wide .duty { font-size:14px; grid-area:2/1 }
+.part.wide .phone { grid-area:1/2/3/3; font-size:16px; gap:6px }
+.part.wide:not(:has(.duty)) .ident { grid-row:1/3 }
+.part.room,.part.outline { z-index:0; border:4px solid #b2bfbd; outline:1px solid #95a4a2; outline-offset:-1px; color:#2b4341 }
+.part.room:before { content:""; position:absolute; inset:-3px; border:1px solid #e1e7e6; pointer-events:none }
+.part.outline { border:1px dashed #9eb2b0; outline:0 }
+.part.room .content,.part.outline .content { position:absolute; top:0; left:0; text-align:left; transform:translateY(-50%); padding:0 14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.part.room strong,.part.outline strong { font-weight:700; background:white; font-size:18px; padding:0 10px }
+.part.rule { background:var(--side); z-index:1 }
+.part.place { color:var(--strong); font-size:15px; font-weight:600; letter-spacing:.02em }
+.part.facility { border:1px solid var(--line); background:var(--tint) }
+.part.door,.part.label { background:white }
+.part.door { border-block:1px solid #d5dfde; font-size:14px; color:#415958 }
+.part.vertical { font-size:16px; font-weight:650; letter-spacing:.2em; border-left:1px solid var(--line) }
+.part.vertical .content { writing-mode:vertical-rl; width:auto; white-space:nowrap; text-align:center }
+.part.tone-dark.place { background:#293f3e }
+.part.contacts { padding:8px 13px; font-size:13px; text-align:left }
+.part.contacts strong { font-size:14px; display:block; padding-bottom:6px; margin-bottom:7px; border-bottom:1px solid var(--line) }
+.numbers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 14px }
+.contact { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:13px }
+.contact b { font:600 13px Arial,sans-serif }
+
+:root{--font:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--ink:#233332;--muted:#627370;--gray:#e0e6e4;--edge:#cbd5d2;--deep:#155c50;--hover:#edf5f2;--red:#9c3937}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.5 var(--font);color:var(--ink);background:white;word-break:keep-all;height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid transparent;white-space:nowrap;cursor:pointer;background:none;line-height:1.3;font-weight:550;min-height:34px;padding:6px 11px;border-radius:3px;touch-action:manipulation}
+button:not(:disabled):hover{background:var(--hover);color:var(--deep)}
+button:disabled{color:#98a5a3;cursor:default}
+button.main{color:#fff;background:var(--deep);border-color:var(--deep);font-weight:650;padding-inline:16px}
+button.main:hover{background:#11473e;color:#fff}
+button.bordered,.insert button{border-color:var(--edge);background:white}
+button.danger{color:var(--red)}
+button.danger:hover,button.confirmDanger{background:#a93e38;color:white;border-color:#a93e38}
+button.txt{min-height:25px;font-size:13px;color:var(--deep);padding:2px 3px;font-weight:640}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;letter-spacing:-.03em;line-height:1.25;white-space:nowrap;font-weight:760}
+h1 span{font-weight:540}
+h2{font-size:16px;letter-spacing:-.015em;font-weight:710}
+h3{font-size:14px;font-weight:650}
+.bar,.brand,.actions,.subhead,.workTitle,.workTitle>div,.insert,.foot,.scaleBox,.btns,.previewBar,.row,.actionsLine,.mobile-tabs{display:flex;align-items:center}
+.bar{border-top:3px solid #244943;border-bottom:1px solid var(--edge);min-height:69px;justify-content:space-between;padding:10px 23px;gap:14px;flex-shrink:0}
+.brand{gap:18px}
+#saved{font-size:12.5px;color:var(--muted);border-left:1px solid var(--edge);padding-left:16px;white-space:nowrap}
+#saved.changed{color:#96551d}
+.actions{gap:6px}
+.actions button{min-height:37px}
+#save{margin-left:7px;min-width:65px}
+main{display:grid;grid-template-columns:clamp(210px,16vw,264px) minmax(0,1fr) clamp(267px,20.5vw,325px);flex:1;min-height:0}
+aside{display:flex;flex-direction:column;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#b9c6c2 transparent}
+.left{border-right:1px solid var(--edge)}
+.right{border-left:1px solid var(--edge)}
+aside section{padding:19px 19px 21px;border-bottom:1px solid var(--gray)}
+aside section:last-child{border-bottom:0}
+.subhead{justify-content:space-between;gap:6px;min-height:26px;margin-bottom:14px}
+.subhead h2 span{margin-left:4px;color:var(--muted);font:500 13px Arial,sans-serif}
+label{display:block;font-size:13px;font-weight:540;color:#51645f;min-width:0}
+label+label,.row+label,label+.row,.row+.row{margin-top:12px}
+input:not([type=checkbox]),select,textarea{display:block;background:#fff;color:var(--ink);font-weight:450;font-size:14px;min-width:0;width:100%;border:1px solid var(--edge);height:37px;border-radius:3px;padding:6px 9px;margin-top:5px}
+input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:var(--deep);outline:1px solid var(--deep);outline-offset:0}
+input::placeholder,textarea::placeholder{color:#83908c}
+textarea{height:68px;resize:vertical;min-height:57px;line-height:1.4}
+.row{gap:9px;align-items:flex-start}
+.row label{flex:1;margin-top:0}
+.row.triple label{width:30%}
+#departments{display:grid;gap:3px;margin-bottom:13px}
+#departments button{display:flex;justify-content:space-between;text-align:left;gap:6px;align-items:center;padding:11px 10px;border-radius:2px;white-space:normal;line-height:1.4;border-left:3px solid transparent}
+#departments button span{overflow-wrap:anywhere}
+#departments small{font-size:12px;white-space:nowrap;color:#667a75;font-weight:500}
+#departments .selected{border-left-color:var(--deep);background:#e8f2ef;color:var(--deep);font-weight:700}
+#departments .selected small{color:var(--deep)}
+.wideBtn{width:100%;font-size:13px}
+.notice{margin-top:auto;padding:19px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.notice strong{font-size:13px;color:#3e5853;font-weight:640}
+.notice p{margin:5px 0}
+.notice button{margin-left:-3px}
+.center{display:flex;min-width:0;min-height:0;flex-direction:column;background:#edf1f0}
+.workTitle,.insert,.foot{flex:none}
+.workTitle{padding:15px 21px 10px;justify-content:space-between;gap:8px;background:#fff}
+.workTitle>div{min-width:0}
+#deptTitle{font-size:22px;font-weight:740;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#amount{margin-left:13px;border-left:1px solid var(--edge);padding-left:12px;color:var(--muted);white-space:nowrap;font-size:13px;line-height:1.2}
+.workTitle .history{flex:none}
+.history button{padding:4px 8px;font-size:13px}
+#multiMode{margin-right:10px;border:1px solid var(--edge);min-height:30px;color:var(--deep)}
+#multiMode[aria-pressed=true]{background:var(--deep);color:white;border-color:var(--deep)}
+#amount.multi{color:var(--deep);font-weight:680}
+.insert{padding:1px 21px 15px;gap:6px;border-bottom:1px solid var(--edge);background:white;flex-wrap:wrap}
+.insert strong{margin-right:7px;font-size:13px;font-weight:620;color:var(--muted)}
+.insert button{min-height:32px;font-size:13px;padding:5px 13px}
+.insert button:first-of-type,#addGrid{color:var(--deep);border-color:#89aaa1;background:#f4faf8}
+.insert #addGrid:hover{background:#e3f1ec;border-color:var(--deep)}
+#stage{flex:1;min-height:0;overflow:auto;padding:22px;display:flex;scrollbar-color:#b6c5c1 transparent;scrollbar-width:thin}
+#holder{flex:none;position:relative;margin:auto;box-shadow:0 1px 4px #203d3710,0 0 0 1px #c4d1ce;overflow:hidden}
+#board{user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;background-size:10px 10px}
+#board .part{cursor:move;touch-action:none}
+#board .part.room,#board .part.outline{pointer-events:none}
+#board .part.room:before,#board .part.outline:before{content:"";position:absolute;inset:-5px;pointer-events:auto;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,9px 9px,9px calc(100% - 9px),calc(100% - 9px) calc(100% - 9px),calc(100% - 9px) 9px,9px 9px,0 0)}
+#board .part.room strong,#board .part.outline strong{pointer-events:auto}
+#board .part.rule:after{position:absolute;inset:-5px;content:""}
+#board .part.rule{overflow:visible}
+#board .part:hover{outline:2px solid #518b80;outline-offset:1px}
+#board .part.chosen{outline:calc(2px * var(--unit,1)) solid #096653;outline-offset:calc(2px * var(--unit,1));overflow:visible}
+#board .part.chosen:not(.room):not(.outline):not(.rule){z-index:3}
+#stage.boxSelect,#stage.boxSelect #board,#stage.fitted #board{touch-action:none}
+#stage.boxSelect #board,#stage.sweeping,#stage.sweeping *{cursor:crosshair}
+#marquee{position:absolute;pointer-events:none;z-index:8;background:#0c826624;border:1px solid #157661}
+#board .part.inRange,#board.many .part.chosen{outline:calc(2px * var(--unit)) solid #09705d;outline-offset:calc(-2px * var(--unit));box-shadow:inset 0 0 0 999px #18957217}
+#board .groupBorder{position:absolute;pointer-events:none;outline:calc(1px * var(--unit)) dashed #08705b;outline-offset:calc(3px * var(--unit));z-index:5}
+#board.isGroup .groupBorder{outline-style:solid;outline-width:calc(2px * var(--unit));outline-offset:calc(4px * var(--unit))}
+#board .groupCorner{position:absolute;width:calc(13px * var(--unit));height:calc(13px * var(--unit));background:#fff;border:calc(2px * var(--unit)) solid #075f4f;pointer-events:auto;touch-action:none;cursor:nwse-resize;transform:translate(-50%,-50%)}
+.groupCorner:before{position:absolute;content:"";inset:calc(-6px * var(--unit))}
+.groupCorner[data-corner^=n]{top:max(calc(-5px * var(--unit)),calc(7px * var(--unit) - var(--room-n)))}
+.groupCorner[data-corner^=s]{top:min(calc(100% + 5px * var(--unit)),calc(100% + var(--room-s) - 7px * var(--unit)))}
+.groupCorner[data-corner$=w]{left:max(calc(-5px * var(--unit)),calc(7px * var(--unit) - var(--room-w)))}
+.groupCorner[data-corner$=e]{left:min(calc(100% + 5px * var(--unit)),calc(100% + var(--room-e) - 7px * var(--unit)))}
+#board .groupCorner:is([data-corner=ne],[data-corner=sw]){cursor:nesw-resize}
+#board .groupCorner:hover,#board [data-fixed=nw] [data-corner=nw],#board [data-fixed=sw] [data-corner=sw],#board [data-fixed=se] [data-corner=se],#board [data-fixed=ne] [data-corner=ne]{background:#096653;box-shadow:inset 0 0 0 calc(1px * var(--unit)) white}
+#stage[data-scaling],#stage[data-scaling] *{cursor:nwse-resize!important}
+#stage:is([data-scaling=ne],[data-scaling=sw]),#stage:is([data-scaling=ne],[data-scaling=sw]) *{cursor:nesw-resize!important}
+#scaleReadout{position:fixed;z-index:15;padding:6px 11px;line-height:1.45;background:#174d43;color:white;border-radius:3px;pointer-events:none;max-width:calc(100vw - 12px);font-size:13px;font-weight:580;font-variant-numeric:tabular-nums}
+#scaleReadout.conflict{background:#8c3929}
+#board .part.seat.conflict{outline:calc(2px * var(--unit)) solid #b9432b;outline-offset:calc(-2px * var(--unit));box-shadow:inset 0 0 0 999px #c9472314}
+#overlaps{min-height:29px;white-space:nowrap;font-size:12px;padding:4px 8px;color:#95331d;border:1px solid #dda593;background:#fff4ed}
+#overlaps:hover{background:#ffe6d9}
+.foot:has(#overlaps:not([hidden])) #hint{display:none}
+@media(pointer:coarse){.groupCorner:before{inset:calc(-10px * var(--unit))}}
+#board .ghost{pointer-events:none;opacity:.74;z-index:6;outline:calc(2px * var(--unit)) solid #08705b}
+#stage.sweeping .chosen:not(.inRange){outline:none;box-shadow:none}
+#stage.sweeping .grip,#stage.sweeping .groupBorder{display:none}
+#props .batch h2{color:var(--deep);font-size:18px}
+.selectionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+.selectionGrid.half{grid-template-columns:1fr 1fr}
+.selectionGrid button{padding:6px 2px;font-size:13px}
+.arrange h3:not(:first-child){margin-top:13px}
+.checkLine{display:flex;align-items:center;gap:7px;margin-top:12px}
+#props :is(.batch,.sizeTools,.scaleTools,.gapTools,.arrange){padding-block:15px}
+#props :is(.batch,.sizeTools,.scaleTools,.gapTools) .subhead{margin-bottom:7px}
+.scaleTools{background:#f5f9f8}
+.scaleFields{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:7px;align-items:end}
+.gapFields{grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px}
+.gapFields input:disabled{background:#f3f6f5;color:#798682}
+#props .gapFields #applyGaps{padding-inline:8px}
+.scaleFields label{margin:0}
+#props .scaleFields :is(input,select,button){height:34px;margin-top:3px;font-variant-numeric:tabular-nums;font-size:13px;padding:4px 7px}
+#props .scaleFields button{color:var(--deep);font-weight:650;border-color:#94b6ae;padding-inline:10px}
+#props .scaleFields button:disabled{color:#8d9c98;border-color:var(--edge)}
+#props :is(#scaleNote,#gapNote){margin-top:7px}
+#props :is(#scaleNote,#gapNote).invalid{color:#95331d}
+#props .batch .selectedDesc{line-height:1.65;overflow:auto;max-height:66px;margin-bottom:10px}
+.selectedDesc button{color:inherit;font:inherit;white-space:normal;overflow-wrap:anywhere;padding:0;min-height:0;border:0;vertical-align:baseline}
+.selectedDesc button:hover,.selectedDesc button:focus-visible{text-decoration:underline}
+.groupTools button:enabled{background:#edf6f3;color:var(--deep);border-color:#94b6ae;font-weight:650}
+.groupTools button:enabled:hover{border-color:var(--deep);background:#daeae4}
+.groupTools+.selectionGrid{margin-top:5px}
+.rosterTools{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.rosterTools button{color:var(--deep);border-color:#94b6ae;font-weight:650}
+.rosterTools kbd{display:block;margin-top:2px;font:11.5px/1.35 var(--font);color:#536b64}
+#rosterFallback{white-space:pre;tab-size:7em;height:155px;max-height:35vh}
+.copyBuffer{position:fixed;top:0;left:-10000px;width:1px;height:1px;opacity:0;pointer-events:none}
+.sizeTools .baseLabel{display:flex;align-items:center;gap:8px}
+.sizeTools .baseLabel select{flex:1;margin:0;font-size:13px;height:33px;padding:4px 6px;text-overflow:ellipsis}
+.sizeTools .row{margin-top:8px}
+#props .sizeTools input{height:34px;margin-top:3px;font-variant-numeric:tabular-nums}
+#props .metrics{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);margin-top:9px}
+.batch .keys{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.8}
+#board .grip{display:block;position:absolute;bottom:calc(-6px * var(--unit));right:calc(-6px * var(--unit));width:calc(12px * var(--unit));height:calc(12px * var(--unit));background:#fff;border:calc(2px * var(--unit)) solid #095f4f;cursor:nwse-resize;touch-action:none;pointer-events:auto;z-index:6}
+.foot{border-top:1px solid var(--edge);background:white;min-height:50px;padding:7px 14px;justify-content:space-between;gap:12px}
+.foot label{white-space:nowrap;display:flex;align-items:center;gap:7px}
+input[type=checkbox]{margin:0;accent-color:var(--deep);width:15px;height:15px}
+#hint{font-size:12px;color:#64756f;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#hint.warn{color:#9d551b}
+.scaleBox button{font-size:13px;min-height:30px;padding:4px 8px}
+#pct{font:600 13px Arial,sans-serif;width:49px}
+#fit{border-left:1px solid var(--gray);border-radius:0;padding-left:10px;margin-left:4px}
+#props .subhead select{font-size:13px;width:49%;height:30px;margin:0;padding:0 5px;text-overflow:ellipsis}
+#props .btns{gap:7px;margin-top:15px}
+#props .btns button{flex:1;font-size:13px;padding:6px 8px}
+#props .dim{font-size:12px;color:var(--muted);line-height:1.5}
+#props .dim:not(span){margin-top:10px}
+#props .numbersBox input{font-variant-numeric:tabular-nums}
+#props .selectedDesc{margin:0 0 13px;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+#props .stack{display:grid;gap:4px;max-height:230px;overflow:auto}
+.stack button{text-overflow:ellipsis;overflow:hidden;text-align:left;font-size:13px;padding:7px;background:#f3f6f5}
+.stack small{color:var(--muted);margin-right:10px}
+dialog{width:min(480px,94vw);max-height:90dvh;color:var(--ink);border:1px solid var(--edge);border-radius:5px;padding:0;box-shadow:0 20px 70px #102a2536}
+dialog::backdrop{background:#0e242159}
+#dialogInner{padding:24px}
+#dialogTitle{font-size:21px;margin-bottom:16px}
+#dialogInner p{margin:8px 0 14px;color:#50615e;overflow-wrap:anywhere}
+#dialogInner .btns{margin-top:22px;gap:7px;justify-content:flex-end}
+#dialogInner .choices{display:grid;gap:6px}
+.choices button{text-align:left;white-space:normal;padding:12px;border:1px solid var(--edge);width:100%}
+.choices small{display:block;color:var(--muted);margin-top:6px}
+#dialog .error{color:var(--red);font-size:13px;margin:10px 0}
+#dialog:has(#gridMaker){width:min(736px,95vw)}
+#gridMaker{display:grid;grid-template-columns: minmax(220px, .85fr) minmax(0,1.15fr);gap:24px;border-top:1px solid var(--gray);padding-top:16px}
+#gridMaker .subhead{margin:0 0 9px}
+#gridMaker .subhead span{font-size:12px;color:var(--muted)}
+#gridAuto:disabled{color:#798883}
+.gridInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 11px}
+.gridInputs label{margin:0}
+.gridInputs input{font-variant-numeric:tabular-nums}
+.gridInputs input:invalid{border-color:#ae501d}
+.gridInputs input:disabled{background:#f4f6f5;color:#879391}
+.mapFrame{background:#f7f9f8;border:1px solid var(--edge);padding:8px;display:flex;align-items:center;min-height:155px}
+#gridPreview{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;outline:1px solid #dbe3e1}
+#gridPreview:focus-visible{outline:2px solid var(--deep)}
+#gridPreview[aria-disabled=true]{cursor:default;opacity:.7}
+#gridPreview:active{cursor:grabbing}
+#dialogInner #gridHint{font-size:12px;line-height:1.55;color:var(--muted);margin:8px 0 0}
+#dialogInner #gridHint.occupied{color:#94451d}
+#gridSummary,#gridSummary div{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#gridSummary{margin-top:18px;background:#eef6f3;padding:12px 14px;color:#34574f;justify-content:space-between;font-size:13px}
+#gridCount{color:var(--deep);font-size:16px}
+#gridArea{font-variant-numeric:tabular-nums;color:var(--ink)}
+#gridCreate:disabled{background:#e8edec;color:#75827e;border-color:#d9e0de}
+#dialog:has(#gridMaker) .btns{margin-top:16px}
+#dialog:has(#rosterForm){width:min(756px,95vw)}
+#dialog:has(#rosterForm) #dialogTitle{margin-bottom:10px}
+#rosterForm b{color:#21554b}
+#rosterSource{height:88px;min-height:65px;max-height:26vh;resize:vertical;white-space:pre;tab-size:7em;line-height:1.65;font-size:13px;font-variant-numeric:tabular-nums}
+.rosterLine{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:20px 0 9px}
+#rosterStatus{font-size:13px;color:var(--deep);font-weight:600}
+#rosterScroll{max-height:min(32vh,350px);overflow:auto;border-block:1px solid var(--edge)}
+#rosterRows del{display:block;color:#925337;font-size:12px;text-decoration-color:#ae816e}
+#rosterScroll table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:13px}
+#rosterScroll th,#rosterScroll td{padding:9px 10px;border-bottom:1px solid #e3eae7}
+#rosterScroll th{white-space:nowrap;font-weight:600;color:#405954}
+#rosterScroll thead th{position:sticky;top:0;background:#edf4f1;z-index:1}
+#rosterScroll thead th:nth-child(1){width:94px}
+#rosterScroll thead th:nth-child(2){width:18%}
+#rosterScroll thead th:nth-child(3){width:16%}
+#rosterScroll thead th:nth-child(4){width:17%}
+#rosterScroll td{vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;word-break:normal;font-variant-numeric:tabular-nums}
+#rosterScroll tbody tr:last-child>*{border-bottom:0}
+#rosterScroll .empty,#rosterScroll .skipped{color:#72847f;font-size:12px}
+#dialogInner #rosterInfo{font-size:13px;color:var(--muted);margin:12px 0 0}
+#dialogInner #rosterInfo.replace{color:#91461f}
+#dialog:has(#rosterForm) .btns{margin-top:16px}
+#rosterApply:disabled{background:#e8edec;color:#75827e;border-color:#d9e0de}
+@media(max-width:620px){
+ #rosterSource{font-size:16px;height:85px}
+ #rosterScroll table,#rosterScroll tbody{display:block}
+ #rosterScroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #rosterScroll tr{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:3px 8px;padding:9px 4px;border-bottom:1px solid #e3eae7;align-items:baseline}
+ #rosterScroll :is(td,th){border:0;padding:0}
+ #rosterScroll tbody th{grid-row:1/3;font-size:12px}
+ #rosterScroll td:last-child{grid-column:2/-1;color:#566965}
+ #rosterScroll td:nth-child(2):not(:last-child){font-weight:650}
+ #rosterScroll td:nth-child(4){text-align:right}
+}
+.projectRow{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--gray);padding:6px 0}
+.projectRow button:first-child{white-space:normal;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere;padding:10px 8px}
+.projectRow small{display:block;margin-top:5px;font-size:12px;color:var(--muted);font-weight:400}
+#screen{width:100%;height:100%;max-width:100vw;max-height:100dvh;border:0;border-radius:0}
+#screen[open]{display:flex;flex-direction:column}
+.previewBar{padding:10px 23px;border-bottom:1px solid var(--edge);gap:16px}
+.previewBar span{color:var(--muted);font-size:13px}
+.previewBar button{margin-left:auto}
+iframe{border:none;flex:1;width:100%;min-height:0}
+#drop{position:fixed;inset:12px;border:3px dashed var(--deep);background:#edf6f3f5;text-align:center;display:grid;place-items:center;font-size:20px;z-index:30;pointer-events:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:65px;background:#213c36;color:white;border-radius:3px;padding:12px 18px;max-width:90%;width:max-content;box-shadow:0 4px 14px #142c291a;z-index:12;font-size:14px;pointer-events:none}
+.mobile-tabs,.quick{display:none}
+.warning{font-size:12px;color:#904b12;margin-top:10px}
+#props .row:has(#dest){align-items:end}
+@media(max-width:1180px){
+ main{grid-template-columns:195px minmax(0,1fr) 248px}
+ .bar{padding:10px 15px}.actions{gap:4px}.actions button{padding:7px 9px;font-size:13px}#save{margin-left:0;min-width:0}
+ .brand{gap:10px}#saved{padding-left:10px}
+ aside section{padding:15px 13px}
+ .insert,.workTitle{padding-inline:14px}.insert button{padding:6px 10px}.insert{gap:4px}
+ .insert strong,#hint{display:none}
+ #stage{padding:15px}
+}
+@media(max-width:960px){
+ .bar{flex-wrap:wrap;gap:9px}.brand{flex:1;justify-content:space-between}.actions{display:flex;width:100%;flex-wrap:wrap}
+ .actions button{flex:1;min-height:32px}
+ main{grid-template-columns:minmax(0,1fr) 255px}
+ main[data-pane=left]{grid-template-columns:220px minmax(0,1fr)}
+ main:not([data-pane=left]) .left,main[data-pane=left] .right{display:none}
+ .mobile-tabs{display:flex;gap:0;justify-content:center;background:#f6f8f7;border-bottom:1px solid var(--edge)}
+ .mobile-tabs button{flex:1;border-radius:0;color:#4b635d}
+ .mobile-tabs .on{border-bottom:2px solid var(--deep);color:var(--deep);font-weight:690}
+ .previewBar span{display:none}
+}
+@media(max-width:720px){
+ .quick{display:block;padding:10px 13px;border-top:1px solid var(--edge);background:white}
+ .quick select{margin:0;text-overflow:ellipsis;height:34px;font-size:15px}
+ .quick .row+.row{margin-top:7px}
+ .quick input:not([type=checkbox]){font-size:16px;height:34px;margin-top:3px}
+ .quick label{font-size:12px}
+ h1{font-size:18px}.bar{padding:8px 11px;gap:7px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ .actions button{font-size:12.5px;padding:6px 3px;min-height:31px}
+ .actions button:nth-child(-n+3){background:#f2f5f4}
+ main,main[data-pane=left]{display:flex}
+ main[data-pane=left] .center,main[data-pane=right] .center,main[data-pane=center] .right{display:none}
+ .left,.right,.center{width:100%}
+ .left,.right{border:0}
+ .workTitle{padding:8px 10px}#deptTitle{font-size:18px}#amount{font-size:12px;margin-left:7px;padding-left:7px}
+ .history button{font-size:12px;padding-inline:5px}
+ #multiMode{margin-right:3px}
+ .insert{padding:0 9px 10px;gap:3px}
+ .insert button{padding:5px 6px;font-size:12px;min-height:31px;flex:1}
+ #stage{padding:12px}
+ .foot{padding:6px;gap:3px}.foot label,.scaleBox button{font-size:12px}.scaleBox button{padding-inline:5px}
+ #props input,#props textarea,.left input{font-size:16px}
+ .notice{margin:0}#dialogInner{padding:17px}
+}
+@media(max-width:390px){
+ #amount:not(.multi){display:none}
+ .workTitle:has(.multi) #deptTitle{display:none}
+ .workTitle #amount.multi{padding:0;margin:0;border:0}
+}
+@media(max-height:710px){
+ #quickFields{display:none}
+}
+@media(min-width:721px) and (max-height:820px){
+ #props :is(.batch,.sizeTools,.scaleTools,.gapTools,.arrange){padding-block:10px}
+ .arrange h3:not(:first-child){margin-top:9px}
+ .selectionGrid{margin-top:6px}
+ .selectionGrid button{min-height:31px}
+}
+@media(max-width:720px){
+ #props .scaleFields :is(input,select){font-size:16px}
+ .foot:has(#overlaps:not([hidden])) .scaleBox button{padding-inline:3px}
+ #overlaps{padding-inline:4px}
+}
+@media(max-width:620px){
+ .insert{display:grid;grid-template-columns:1fr 1.65fr 1fr 1fr;gap:4px}
+ .insert #pasteItems{grid-column:1/-1}
+ #gridMaker{grid-template-columns:minmax(0,1fr);gap:13px;padding-top:10px}
+ #dialog:has(#gridMaker) #dialogTitle{margin-bottom:12px}
+ .gridInputs{gap:8px 10px}
+ .gridInputs input:not([type=checkbox]){font-size:16px;height:34px;margin-top:3px}
+ .mapFrame{padding:5px;min-height:0;justify-content:center}
+ #gridPreview{max-width:310px}
+ #gridSummary{margin-top:12px;gap:4px 9px;padding:8px 10px;font-size:12px}
+ #gridCount{font-size:14px}
+ #dialog:has(#gridMaker) .btns{margin-top:12px}
+}
+@media(max-width:365px){.insert{grid-template-columns:1fr auto 1fr 1fr}}
+@media(max-width:354px){.foot:has(#overlaps:not([hidden])) label{font-size:0;gap:0}}
+@media(max-height:540px){
+ body{min-height:550px}
+ .bar{padding-block:6px}
+}
+</style>
+</head>
+<body spellcheck="false">
+<header class="bar">
+  <div class="brand"><h1>좌석 배치도 <span>편집기</span></h1><span id="saved" aria-live="polite">예시 프로젝트</span></div>
+  <div class="actions">
+    <button id="new">새 프로젝트</button><button id="projects">프로젝트 열기</button><button id="import">HTML 열기</button>
+    <button id="save" class="bordered" title="이 브라우저에 저장 (Ctrl+S)">저장</button>
+    <button id="preview" class="bordered">미리보기</button><button id="download" class="main">HTML 내려받기</button>
+  </div>
+  <input id="file" type="file" accept=".htm,.html,text/html" hidden>
+</header>
+<div class="mobile-tabs"><button data-pane="left">프로젝트</button><button data-pane="center" class="on">배치도</button><button data-pane="right">속성</button></div>
+<main data-pane="center">
+  <aside class="left">
+    <section class="info">
+      <div class="subhead"><h2>프로젝트</h2><button id="saveAs" class="txt">복사 저장</button></div>
+      <label>프로젝트 이름<input id="projectName" maxlength="100" autocomplete="off"></label>
+      <label>회사명<input id="company" maxlength="100" autocomplete="off"></label>
+      <label>문서 제목<input id="title" maxlength="100" autocomplete="off"></label>
+    </section>
+    <section class="deps">
+      <div class="subhead"><h2>부서 <span id="deptCount"></span></h2><button id="addDept" class="txt">부서 추가</button></div>
+      <div id="departments"></div>
+      <button id="editDept" class="bordered wideBtn">선택한 부서 설정</button>
+    </section>
+    <section class="notice">
+      <strong>이 브라우저에만 저장</strong>
+      <p>브라우저 데이터를 지우거나 다른 기기에서 작업하기 전에 HTML을 내려받으세요.</p>
+      <button id="guide" class="txt">사용 방법</button>
+    </section>
+  </aside>
+  <section class="center">
+    <div class="workTitle">
+      <div><h2 id="deptTitle"></h2><span id="amount"></span></div>
+      <div class="history"><button id="multiMode" aria-pressed="false" title="빈 곳을 드래그하거나 좌석을 하나씩 눌러 여러 개 선택">다중 선택</button><button id="undo" title="Ctrl+Z">실행 취소</button><button id="redo" title="Ctrl+Shift+Z">다시 실행</button></div>
+    </div>
+    <div class="insert">
+      <strong>추가</strong>
+      <button data-add="seat">좌석</button>
+      <button id="addGrid" title="가로·세로 개수와 크기, 간격을 지정해 좌석을 한꺼번에 추가" aria-haspopup="dialog">좌석 일괄 추가</button>
+      <button data-add="room">구역</button>
+      <button data-add="door">출입구</button>
+      <button data-add="facility">시설</button>
+      <button data-add="label">문구</button>
+      <button data-add="rule">구분선</button>
+      <button id="more">기타</button>
+      <button id="pasteItems" hidden title="현재 부서에 붙여넣기 (Ctrl+V)">붙여넣기</button>
+    </div>
+    <div id="stage">
+      <div id="holder"><div id="board" class="diagram" role="group" aria-label="좌석 배치도 편집 영역"></div><div id="marquee" hidden></div></div>
+    </div>
+    <div class="quick">
+      <div class="row"><label><select id="mobilePick" aria-label="선택한 항목"></select></label><button id="quickCopy" class="bordered" hidden>복제</button><button id="openProps" class="bordered">상세 편집</button></div>
+      <div id="quickFields" class="row">
+        <label>이름<input data-fast="name" maxlength="100" autocomplete="off"></label>
+        <label>내선번호<input data-fast="phone" maxlength="48" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="foot">
+      <label><input type="checkbox" id="snap" checked>격자 맞춤</label>
+      <button id="overlaps" hidden title="현재 부서에서 겹친 좌석 찾기"></button>
+      <div id="hint">좌석을 선택해서 편집하세요.</div>
+      <div class="scaleBox">
+        <button id="out">축소</button><button id="pct" title="실제 크기">100%</button><button id="in">확대</button><button id="fit">화면 맞춤</button>
+      </div>
+    </div>
+  </section>
+  <aside class="right" id="props"></aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogInner"></div></dialog>
+<dialog id="screen" aria-label="완성본 미리보기">
+  <div class="previewBar"><strong>미리보기</strong><span>내려받은 HTML에서 같은 화면을 볼 수 있습니다.</span><button id="endPreview" class="main">편집으로 돌아가기</button></div>
+  <iframe title="좌석 배치도 미리보기" sandbox="allow-scripts allow-modals"></iframe>
+</dialog>
+<div id="drop" hidden>배치도 HTML 파일을 여기에 놓으세요.</div>
+<div id="toast" role="status" hidden></div>
+<div id="scaleReadout" hidden></div>
+<noscript>이 편집기는 브라우저의 자바스크립트 기능이 필요합니다.</noscript>
+<script>
+(() => {
+'use strict';
+// 도면 데이터는 CSS나 HTML 조각을 포함하지 않습니다.
+const W=1200, colors={green:'녹색',blue:'청회색',dark:'강조',sand:'베이지',gray:'회색',plain:'흰색'};
+const kinds={seat:'좌석',room:'구역',door:'출입구',facility:'시설',label:'문구',vertical:'세로 문구',rule:'구분선',contacts:'주요 내선',outline:'점선 구역'};
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=s=>esc(s).replace(/\n/g,'<br>');
+const pad=n=>String(n).padStart(2,'0');
+const copy=o=>JSON.parse(JSON.stringify(o));
+const fieldLimits={name:100,role:60,phone:48,duty:600,tag:32,zone:100};
+function validate(raw) {
+  const invalid=()=>{throw Error('좌석 배치도 데이터가 손상되었거나 지원하지 않는 형식입니다.')};
+  const str=(v,max)=>typeof v==='string'&&v.length<=max&&!v.includes('\0') ? v : invalid();
+  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b ? v : invalid();
+  if(!raw||raw.version!==1||!Array.isArray(raw.depts)||!raw.depts.length||raw.depts.length>80) invalid();
+  let count=0;
+  return {version:1,company:str(raw.company,100),title:str(raw.title,100),depts:raw.depts.map(d=>{
+    if(!d||!Array.isArray(d.items)||(count+=d.items.length)>3000)invalid();
+    const height=integer(d.height,300,740);
+    const groupCounts=new Map();
+    const items=d.items.map(it=>{
+      if(!it||!Object.hasOwn(kinds,str(it.kind,16))||!Object.hasOwn(colors,str(it.color,16))) invalid();
+      const w=integer(it.w,2,W),h=integer(it.h,2,height);
+      const row={kind:it.kind,x:integer(it.x,0,W-w),y:integer(it.y,0,height-h),w,h,color:it.color};
+      for (const k of Object.keys(fieldLimits))row[k]=str(it[k]??'',fieldLimits[k]);
+      if(it.kind==='seat'&&it.groupId!=null){
+        row.groupId=integer(it.groupId,1,3000);
+        groupCounts.set(row.groupId,(groupCounts.get(row.groupId)||0)+1);
+      }
+      return row;
+    });
+    for(const it of items)if(groupCounts.get(it.groupId)===1)delete it.groupId;
+    return {name:str(d.name,100),height,items};
+  })};
+}
+function shape(kind,x,y,w,h,name='',color='green',extra={}) {
+  return {kind,x,y,w,h,color,name,role:'',phone:'',duty:'',tag:'',zone:'',...extra};
+}
+function shapeHtml(it,i){
+  const {kind,x,y,w,h,color,name,zone,role,tag,duty,phone}=it;
+  let cls=kind,content='';
+  if(kind==='seat'){
+    cls+=' desk '+(w>=234?'wide':'tight')+(w<154?' small':'');
+    content='<div class="ident"><strong>'+esc(name||'공석')+'</strong>'+
+      (role?'<span class="role">'+esc(role)+'</span>':'')+
+      (tag?'<small class="tag" title="'+esc(tag)+'">'+esc(tag)+'</small>':'')+'</div>'+
+      (duty?'<span class="duty">'+lines(duty)+'</span>':'')+
+      (phone?'<span class="phone">'+esc(phone)+'</span>':'');
+  }else if(kind==='contacts'){
+    const list=duty.split('\n').map(t=>t.trim()).filter(Boolean);
+    content='<strong>'+esc(name)+'</strong><div class="numbers">'+list.map(s=>{
+      const n=s.lastIndexOf(' ');
+      return '<div class="contact">'+esc(n<0?s:s.slice(0,n))+' <b>'+esc(n<0?'':s.slice(n+1))+'</b></div>';
+    }).join('')+'</div>';
+  }else if(kind==='room'||kind==='outline'){
+    content=name?'<strong>'+esc(name)+'</strong>':'';
+  }else if(kind==='rule') {
+    content='';
+  }else {
+    cls+=' place';
+    content=lines(name);
+  }
+  return '<div class="part '+cls+' tone-'+color+'" data-index="'+i+'" data-zone="'+esc(zone)+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><div class="content">'+content+'</div></div>';
+}
+function fitContents(container,subset){
+  const all=subset||Array.from(container.querySelectorAll('.part:not(.room):not(.outline):not(.rule) .content'));
+  all.forEach(n=>n.style.transform='');
+  const scales=all.map(n=>{
+    const el=n.parentElement,css=getComputedStyle(el);
+    const innerW=el.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+    const innerH=el.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+    return Math.min(1,innerW/Math.max(1,n.scrollWidth),innerH/Math.max(1,n.scrollHeight));
+  });
+  all.forEach((n,i)=>{
+    if(scales[i]<.99) n.style.transform='scale('+scales[i]+')';
+    n.parentElement.classList.toggle('dense',scales[i]<.78);
+  });
+}
+
+const viewerTemplate="\u003c!doctype html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta name=\"color-scheme\" content=\"light\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'\">\n\u003ctitle>부서별 좌석 배치도\u003c/title>\n\u003cstyle>/* 회사명과 본문은 동일한 고딕 계열 글꼴을 사용합니다. */\n:root {\n  --ink:#202d30; --dim:#58666a; --accent:#116455; --bg:#f2f4f4; --paper:#fff;\n  --rule:#ccd4d4; --font:Pretendard,\"Noto Sans KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif;\n}\n* { box-sizing:border-box }\n[hidden], .js { display:none!important }\n.print-id { display:none }\n.live .js:not([hidden]) { display:flex!important }\nbody { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 var(--font); word-break:keep-all; -webkit-text-size-adjust:100%; text-size-adjust:100% }\n.wrap { width:min(1200px,94%); margin:auto }\nh1,h2,h3,p { margin:0 }\na { text-decoration:none; color:inherit }\nbutton,input { color:inherit; background:none; border:0; font:inherit; margin:0; padding:0 }\nbutton { display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; touch-action:manipulation; white-space:nowrap }\nbutton:disabled { cursor:default; opacity:.38 }\n:focus-visible { outline:3px solid #308a79; outline-offset:2px }\n.pan:focus-visible { outline-offset:-3px }\nbutton:hover:not(:disabled) { background:#eef3f2 }\nheader { position:relative; z-index:5; background:white }\n.mast { border-bottom:1px solid #e2e7e6 }\n.top,.brand,.input-box,.tabs,.heading,.tools,.toolbar,#searchBar,#result { display:flex; align-items:center }\n.top { min-height:79px; gap:12px }\n.brand { flex:1; min-width:0; flex-wrap:wrap; gap:5px 0 }\n.company { font:760 25px/1.25 var(--font); letter-spacing:-.035em; overflow-wrap:anywhere }\nh1 { font-size:18px; font-weight:540; letter-spacing:-.025em; border-left:1px solid #bcc7c6; line-height:21px; margin-left:20px; padding-left:20px; color:#48585c }\n.search { width:min(42%,405px); min-width:0; position:relative }\n.input-box { width:100%; height:40px; padding:0 8px 0 15px; gap:9px; border:1px solid #c7d0d0; background:#fafbfb; border-radius:3px }\n.input-box:focus-within { background:white; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) }\ninput { width:0; min-width:0; flex:1; font-size:15px; outline:none!important }\ninput::placeholder { color:#687678 }\n#help,#printOptions { position:absolute; top:calc(100% + 7px); right:0; z-index:3; border:1px solid #b9c8c6; border-radius:3px; box-shadow:0 5px 14px #203a3617; background:#fff; color:var(--ink); font-size:14px }\n#help { width:max(100%,307px); padding:11px 13px; font-size:13px; color:#425451; pointer-events:none }\n#help b { color:var(--accent) }\n#result { gap:1px; white-space:nowrap }\n#status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }\n#searchResultCount { margin-right:6px; font-size:13px; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums }\n#searchBar button,.clear { height:30px; padding-inline:7px; color:#374c4c; font-size:13px; font-weight:550; border-radius:2px; flex:none }\n#searchBar button:disabled { display:none }\n#insertWildcardBtn { color:var(--accent); border:1px solid #d0dcd9; margin-left:4px }\n.searching .input-box { gap:4px; padding-inline:12px 4px }\n.print { position:relative }\n#printOpen { height:40px; background:#29393b; color:white; padding:0 24px; border-radius:3px; font-weight:600 }\n#printOpen:hover,#printOpen[aria-expanded=true] { background:#0d5549 }\n#printOptions { min-width:158px; padding:5px }\n#printOptions button { display:block; width:100%; text-align:left; padding:10px 12px; border-radius:2px }\nnav { border-bottom:1px solid var(--rule) }\n.tabs { display:grid; grid-auto-columns:1fr; grid-auto-flow:column }\n.tabs a { position:relative; display:flex; justify-content:center; align-items:center; gap:10px; color:#516061; min-height:54px; padding:4px; font-size:16px; font-weight:570; letter-spacing:-.015em; text-align:center; overflow-wrap:anywhere }\n.tabs a span { font:500 13px/1.2 Arial,sans-serif; color:#798786; font-variant-numeric:tabular-nums }\n.tabs a+a:before { content:\"\"; position:absolute; left:0; width:1px; height:16px; background:#e1e6e5 }\n.tabs a:hover { background:#f7f9f8; color:var(--ink) }\n.tabs a[aria-current] { color:var(--accent); font-weight:730 }\n.tabs a[aria-current] span { color:var(--accent); font-weight:700 }\n.tabs a[aria-current]:after { content:\"\"; height:3px; position:absolute; inset:auto 0 -1px; background:var(--accent) }\nmain.wrap { padding-bottom:30px }\n.heading { min-height:82px; gap:16px; position:relative }\nh2 { font-size:27px; font-weight:740; line-height:1.25; letter-spacing:-.035em; overflow-wrap:anywhere }\n.total { color:var(--dim); font-size:15px; line-height:15px; padding-left:15px; border-left:1px solid #c2cccb; white-space:nowrap }\n.total b { font:600 16px Arial,sans-serif; color:var(--ink); margin-left:1px }\n.toolbar { gap:12px; margin-left:auto; flex:none }\n.tools { height:36px; border:1px solid var(--rule); border-radius:3px; background:white; color:#435653 }\n.tools button { font-weight:550; font-size:14px; padding:0 15px; height:100%; border-radius:2px }\n.tools button[aria-pressed=true] { background:#2d4140; color:white; margin:-1px; height:calc(100% + 2px) }\n.zoom button { padding:0 12px }\n.zoom #pct { padding:0 5px; width:49px; font:600 13px/1 Arial,sans-serif; color:var(--ink) }\n.zoom #fit { border-left:1px solid #d2dbda; border-radius:0 2px 2px 0 }\n.paper { border:1px solid var(--rule); background:var(--paper) }\n.pan { overflow:auto; max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); scrollbar-width:thin; scrollbar-color:#a2b4c5 #eff3f6 }\n.scale { margin:0 auto; position:relative; overflow:hidden }\n.guide { display:flex; align-items:center; gap:10px; padding:5px 12px; color:#516a80; background:#f7f9fc; font-size:12px; font-weight:500; border-bottom:1px solid #dfe6ec }\n.guide i { flex:1; position:relative; height:3px; background:#d8e2ec }\n.guide i:after { content:\"\"; position:absolute; left:var(--start); width:var(--visible); height:100%; background:#69829b }\n.diagram { width:1200px; position:relative; transform-origin:0 0; background-color:#fff; background-image:radial-gradient(circle,#dfe6e5 .8px,transparent 1px); background-size:18px 18px; color:#202d30; overflow:hidden; isolation:isolate; font:15px/1.4 var(--font); text-align:left }\n.part { position:absolute; display:flex; align-items:center; justify-content:center; z-index:2; --line:#afc6c1; --tint:#f3f8f7; --strong:#155749; --side:#367668; color:#202d30; text-align:center; overflow-wrap:anywhere; word-break:keep-all }\n.part.tone-blue { --line:#b4c0cd; --tint:#f3f6f9; --strong:#395570; --side:#5a748d }\n.part.tone-dark { --line:#293f3e; --tint:#293f3e; --strong:white; --side:#293f3e; color:white }\n.part.tone-sand { --line:#c9bda7; --tint:#faf7f0; --strong:#695e48; --side:#918470 }\n.part.tone-gray { --line:#b2bfcb; --tint:#f4f6f7; --strong:#415a66; --side:#8997a4 }\n.part.tone-plain { --line:#bac7c6; --tint:white; --strong:#374d49; --side:#879b98 }\n.part .content { width:100%; flex:none; position:relative; margin:0; transform-origin:center }\n.part:not(.room):not(.outline) { overflow:hidden }\n.part .ident { display:flex; align-items:baseline; justify-content:center; column-gap:6px; row-gap:2px; flex-wrap:wrap; line-height:1.25 }\n.part .ident strong { font-size:17px; font-weight:735; letter-spacing:.015em }\n.part .role { font-size:12.5px; color:#4f6264; font-weight:500; letter-spacing:-.02em }\n.part .tag, .roster .tag { display:inline-block; color:var(--strong); font-size:11px; line-height:17px; font-weight:650; padding:0 5px; border:1px solid var(--line); background:#ffffffb5; border-radius:2px; align-self:center }\n.part .duty { color:#445960; font-size:12px; letter-spacing:-.025em; font-weight:450; line-height:1.36 }\n.part .phone { display:inline-flex; gap:5px; align-items:center; color:var(--strong); font:600 15px/1.15 Arial,sans-serif; letter-spacing:.025em; max-width:100%; overflow-wrap:anywhere }\n.part.wide .phone {max-width:125px}\n.part .phone:before { content:\"내선\"; font:500 11.5px/1 var(--font); letter-spacing:-.03em; opacity:.87 }\n.part.tone-dark .role,.part.tone-dark .duty { color:#deebe9 }\n.part.tone-dark .tag { color:white; border-color:#a7bfba; background:transparent }\n.part.seat,.part.contacts { border:1px solid var(--line); background:var(--tint); padding:5px; border-radius:1px }\n.part.tight .content { display:flex; flex-direction:column; gap:5px; align-items:center }\n.part.small { padding:5px 3px }\n.part.small .ident { column-gap:4px }\n.part.small .duty { letter-spacing:-.04em }\n.part.small .tag { font-size:10px; line-height:14px; padding-inline:3px }\n.part.wide { padding:8px 15px; border-left:4px solid var(--side); text-align:left }\n.part.wide .content { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 6px; align-items:center }\n.part.wide .ident { justify-content:start; column-gap:8px; grid-column:1 }\n.part.wide .ident strong { font-size:19px; font-weight:740 }\n.part.wide .role { font-size:14px }\n.part.wide .duty { font-size:14px; grid-area:2/1 }\n.part.wide .phone { grid-area:1/2/3/3; font-size:16px; gap:6px }\n.part.wide:not(:has(.duty)) .ident { grid-row:1/3 }\n.part.room,.part.outline { z-index:0; border:4px solid #b2bfbd; outline:1px solid #95a4a2; outline-offset:-1px; color:#2b4341 }\n.part.room:before { content:\"\"; position:absolute; inset:-3px; border:1px solid #e1e7e6; pointer-events:none }\n.part.outline { border:1px dashed #9eb2b0; outline:0 }\n.part.room .content,.part.outline .content { position:absolute; top:0; left:0; text-align:left; transform:translateY(-50%); padding:0 14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }\n.part.room strong,.part.outline strong { font-weight:700; background:white; font-size:18px; padding:0 10px }\n.part.rule { background:var(--side); z-index:1 }\n.part.place { color:var(--strong); font-size:15px; font-weight:600; letter-spacing:.02em }\n.part.facility { border:1px solid var(--line); background:var(--tint) }\n.part.door,.part.label { background:white }\n.part.door { border-block:1px solid #d5dfde; font-size:14px; color:#415958 }\n.part.vertical { font-size:16px; font-weight:650; letter-spacing:.2em; border-left:1px solid var(--line) }\n.part.vertical .content { writing-mode:vertical-rl; width:auto; white-space:nowrap; text-align:center }\n.part.tone-dark.place { background:#293f3e }\n.part.contacts { padding:8px 13px; font-size:13px; text-align:left }\n.part.contacts strong { font-size:14px; display:block; padding-bottom:6px; margin-bottom:7px; border-bottom:1px solid var(--line) }\n.numbers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 14px }\n.contact { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:13px }\n.contact b { font:600 13px Arial,sans-serif }\n\n.roster { background:white }\n.roster table { width:100%; border-collapse:collapse; text-align:left; font-size:15px }\n.roster th,.roster td { padding:12px 22px; border-bottom:1px solid #dfe6e5 }\n.roster th { background:#e9efee; color:#344b49; font-weight:650; font-size:14px }\n.roster tbody tr:last-child td { border-bottom:none }\n.roster td:nth-child(1) { width:18%; color:#4a605e }\n.roster td:nth-child(2) { width:19%; font-size:17px; font-weight:700 }\n.roster td:nth-child(3) { width:18%; color:#394f4d }\n.roster td:last-child,.roster th:last-child { width:12%; text-align:center }\n.roster td:last-child { font:600 16px Arial,sans-serif; color:#17564e }\n.roster .tag { color:#245d54; border-color:#b0c8c3; margin-left:8px; vertical-align:middle }\n.roster .extra { padding:0 }\n.roster .contacts { display:flex; gap:20px; padding:18px; border:none; border-top:1px solid #c3d0dd; flex-wrap:wrap }\n.roster .contacts h3 { border:0; padding:0; margin:0 }\n.roster .contact { gap:7px; font-size:14px }\n@media screen {\n  .live .sheet:not(.selected), .live.list .sheet .pan, .live.list .guide, .live.list .zoom, body:not(.list) .roster { display:none!important }\n  .searching header { position:sticky; top:0 }\n  .match { outline:2px solid #d6a349; outline-offset:0; background-color:#fff4cd }\n  .tone-dark.match { background-color:#5d4822 }\n  .current { outline:3px solid #bd6018; outline-offset:1px; z-index:1; background-color:#ffe7ad; scroll-margin-block:165px 30px }\n  .tone-dark.current { background-color:#5d401d }\n  .roster .match,.roster .current { outline-offset:-3px }\n  .contact.current,.facility.current { outline-offset:-2px }\n  .desk.current,.desk.match { --strong:#754119; --tone:#97531a }\n  .desk.tone-dark.current,.desk.tone-dark.match { --strong:white; --tone:#ffe4a9 }\n}\n@media screen and (min-width:901px) and (max-height:850px) {\n  .top { min-height:66px }\n  .tabs a { min-height:49px }\n  .heading { min-height:66px }\n  main.wrap { padding-bottom:16px }\n}\n@media screen and (max-width:1100px) {\n  .wrap { width:96% }\n  .top { gap:11px }\n  .company { font-size:22px }\n  h1 { font-size:17px; margin-left:15px; padding-left:15px }\n}\n@media screen and (max-width:930px) {\n  .top { min-height:68px }\n  .search { width:41% }\n  #printOpen { padding-inline:17px }\n  .tabs a span { display:none }\n  .tabs a { font-size:15px; min-height:50px }\n  .heading { min-height:69px }\n  h2 { font-size:23px }\n  .total { font-size:14px }\n  .roster td,.roster th { padding:11px 12px }\n}\n@media screen and (max-width:780px) {\n  .wrap { width:95% }\n  .top { display:grid; grid-template-columns:1fr auto; gap:9px; padding:11px 0 12px }\n  .company { font-size:20px }\n  .print { grid-area:1/2 }\n  .search { grid-column:1/-1 }\n  h1 { font-size:16px; line-height:18px }\n  .search { width:100% }\n  input { font-size:16px }\n  #printOpen { height:32px; padding-inline:15px; font-size:14px }\n  .tabs { width:100% }\n  .tabs a { font-size:14px; line-height:1.28 }\n  .tabs a+a:before { height:14px }\n  #help { right:auto; left:0; width:100%; padding-inline:9px }\n  .searching .input-box { gap:2px; padding-inline:8px 4px }\n  .total { font-size:13px; padding-left:9px }\n  .total b { font-size:14px }\n  .tools button { padding:0 9px; gap:5px; font-size:13px }\n  .toolbar { gap:7px }\n  .roster table { font-size:14px }\n  .roster .tag { margin-left:3px; font-size:10px; padding-inline:3px }\n}\n@media screen and (max-width:620px) {\n  .top { gap:9px }\n  h1 { padding-left:12px; margin-left:12px; font-size:15px; letter-spacing:0 }\n  .input-box { padding:0 10px; gap:8px; height:38px }\n  .input-box input::placeholder { font-size:14px }\n  #printOpen { padding:0 12px; font-size:13px }\n  #help { width:95vw }\n  .tabs:has(a:nth-child(5)) { grid-template-columns:.86fr 1.1fr .86fr 1.13fr 1.13fr }\n  .tabs a { min-height:51px; font-size:clamp(11px,3.35vw,14px); padding:0 4px; letter-spacing:-.035em }\n  .heading { min-height:61px; flex-wrap:wrap; gap:9px 10px; padding:11px 0 }\n  h2 { font-size:20px }\n  .toolbar { width:100%; justify-content:space-between; gap:5px }\n  .tools { height:33px }\n  .tools button { padding:0 8px; font-size:13px }\n  .zoom button { padding-inline:9px }\n  .zoom #pct { font-size:12px; width:38px }\n  #searchBar button,.clear { font-size:12px; padding-inline:5px }\n  #searchResultCount { font-size:12px; margin-right:4px }\n  .roster table,.roster tbody { display:block }\n  .roster thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }\n  .roster tbody tr { display:grid; grid-template-columns:1fr 1fr auto; padding:12px 14px; gap:5px; align-items:center; border-bottom:1px solid #d6dfe7 }\n  .roster tbody tr td:nth-child(n) { border:0; width:auto; padding:0; font-size:13px }\n  .roster tbody tr td:nth-child(1) { grid-area:2/1; color:#60748a }\n  .roster tbody tr td:nth-child(2) { grid-area:1/1; font-size:16px }\n  .roster tbody tr td:nth-child(3) { grid-area:1/2 }\n  .roster tbody tr td:nth-child(4) { grid-area:2/2/3/4; overflow-wrap:anywhere; color:#4a605e }\n  .roster tbody tr td:nth-child(5) { grid-area:1/3; font-size:16px; min-width:42px; text-align:right }\n}\n@media screen and (max-width:398px) {\n  .company { font-size:18px }\n  h1 { font-size:14px; margin-left:9px; padding-left:9px }\n  .tools button,.zoom button { padding-inline:7px; font-size:12px }\n  #printOpen { padding:0 10px }\n}\n@media screen and (max-width:350px) {\n  .company { font-size:16px }\n  h1 { font-size:13px; padding-left:7px; margin-left:7px }\n  .tools button,.zoom button { padding-inline:5px }\n}\n@page { size:A4 landscape; margin:9mm }\n@media print {\n  html,body { background:white; width:auto; margin:0; print-color-adjust:exact; -webkit-print-color-adjust:exact }\n  header,.live .js,.guide,.roster,noscript,.sheet { display:none!important }\n  .sheet.selected,body.all .sheet,body:not(.live) .sheet { display:block!important; break-after:page; break-inside:avoid }\n  .sheet:last-of-type { break-after:auto }\n  main.wrap { width:1200px; padding:0; zoom:.83 }\n  .heading { min-height:70px; border-bottom:2px solid #2f4543; margin-bottom:10px }\n  .print-id { display:block; font-family:var(--font); margin-left:auto; font-size:17px; color:#495d5b }\n  .paper { border:none; box-shadow:none }\n  .scale,.pan { height:auto!important; width:100%!important; max-height:none; overflow:visible; margin:0 }\n  .plan { background-image:none; width:100%!important; transform:none!important }\n}\n.tabs { overflow-x:auto; scrollbar-width:thin }\n.tabs a { min-width:74px }\n.tabs:has(a:nth-child(6)) { grid-auto-columns:minmax(142px,1fr);grid-template-columns:none }\n.roster .contacts { position:static; width:auto!important; height:auto!important; display:block; text-align:left }\n.roster .numbers { grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px 20px }\n.roster .contacts .content {transform:none!important}\n@media screen and (max-width:620px){.tabs:not(:has(a:nth-child(6))) a{min-width:0}}\n@media screen {\n  .diagram .part.match {background:#fff3bd; outline:2px solid #c18c35; z-index:4}\n  .diagram .part.current {background:#ffe6a3;outline:3px solid #ac5013; z-index:5}\n  .diagram .part.tone-dark.match{background:#71491e}\n}\n@media print { .print-id{max-width:60%; white-space:nowrap; text-overflow:ellipsis; overflow:hidden} .heading h2{white-space:nowrap;text-overflow:ellipsis; overflow:hidden} }\n\u003c/style>\n\u003c/head>\n\u003cbody translate=\"no\" spellcheck=\"false\">\n\u003cheader>\n  \u003cdiv class=\"mast\">\n    \u003cdiv class=\"wrap top\">\n      \u003cdiv class=\"brand\">\n        \u003cspan class=\"company\">\u003c!--company-->\u003c/span>\n        \u003ch1>\u003c!--heading-->\u003c/h1>\n      \u003c/div>\n      \u003cdiv class=\"search js\" role=\"search\">\n        \u003cdiv class=\"input-box\">\n          \u003cinput id=\"searchInput\" type=\"text\" placeholder=\"이름, 담당 업무, 내선번호 검색\" aria-label=\"전체 부서 검색\" title=\"검색 단축키 /\" aria-describedby=\"help\" autocomplete=\"off\" spellcheck=\"false\" enterkeyhint=\"search\" maxlength=\"80\">\n          \u003cdiv id=\"searchBar\" hidden>\n            \u003cspan id=\"help\">초성 \u003cb>ㄱㅎㄱ\u003c/b> 또는 별표 \u003cb>김*기\u003c/b>로도 검색할 수 있습니다.\u003c/span>\n            \u003cdiv id=\"result\" hidden>\n              \u003cspan id=\"status\" role=\"status\" aria-live=\"polite\">\u003c/span>\n              \u003cspan id=\"searchResultCount\">\u003c/span>\n              \u003cbutton id=\"prevSearch\" title=\"이전 결과\" aria-label=\"이전 검색 결과\">이전\u003c/button>\n              \u003cbutton id=\"nextSearch\" title=\"다음 결과\" aria-label=\"다음 검색 결과\">다음\u003c/button>\n            \u003c/div>\n            \u003cbutton id=\"insertWildcardBtn\" aria-label=\"별표 삽입\" title=\"검색어에 별표 삽입\">별표\u003c/button>\n          \u003c/div>\n          \u003cbutton type=\"button\" class=\"clear\" id=\"closeSearch\" aria-label=\"검색 지우기\" title=\"검색 지우기 (Esc)\" hidden>지우기\u003c/button>\n        \u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"print js\">\n        \u003cbutton id=\"printOpen\" aria-controls=\"printOptions\" aria-expanded=\"false\" aria-label=\"인쇄 옵션\">인쇄\u003c/button>\n        \u003cdiv id=\"printOptions\" hidden>\n          \u003cbutton id=\"printOne\">현재 부서 배치도\u003c/button>\n          \u003cbutton id=\"printAll\">전체 부서 배치도\u003c/button>\n        \u003c/div>\n      \u003c/div>\n    \u003c/div>\n  \u003c/div>\n  \u003cnav aria-label=\"부서 선택\">\u003cdiv class=\"wrap tabs\">\u003c!--tabs-->\u003c/div>\u003c/nav>\n\u003c/header>\n\u003cmain class=\"wrap\">\n  \u003cdiv class=\"toolbar js\">\n    \u003cdiv class=\"view tools\" role=\"group\" aria-label=\"보기 방식\">\n      \u003cbutton aria-pressed=\"true\" id=\"mapView\" aria-label=\"배치도 보기\" title=\"배치도 보기\">\u003cspan>배치도\u003c/span>\u003c/button>\n      \u003cbutton aria-pressed=\"false\" id=\"listView\" aria-label=\"명단 보기\" title=\"명단 보기\">\u003cspan>명단\u003c/span>\u003c/button>\n    \u003c/div>\n    \u003cdiv class=\"zoom tools\" role=\"group\" aria-label=\"배치도 확대 및 축소\">\n      \u003cbutton id=\"smaller\" aria-label=\"축소\" title=\"축소\">축소\u003c/button>\n      \u003cbutton id=\"pct\" aria-label=\"배율 초기화\" title=\"기본 배율로 돌아가기\">100%\u003c/button>\n      \u003cbutton id=\"larger\" aria-label=\"확대\" title=\"확대\">확대\u003c/button>\n      \u003cbutton id=\"fit\" aria-label=\"화면 너비에 맞추기\" title=\"화면 너비에 맞추기\">너비 맞춤\u003c/button>\n    \u003c/div>\n  \u003c/div>\n  \u003c!--pages-->\n  \u003cnoscript>\u003cp>검색과 보기 전환을 사용하려면 브라우저에서 자바스크립트를 허용해 주세요.\u003c/p>\u003c/noscript>\n\u003c/main>\n\u003cscript>\nfunction fitContents(container,subset){\n  const all=subset||Array.from(container.querySelectorAll('.part:not(.room):not(.outline):not(.rule) .content'));\n  all.forEach(n=>n.style.transform='');\n  const scales=all.map(n=>{\n    const el=n.parentElement,css=getComputedStyle(el);\n    const innerW=el.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);\n    const innerH=el.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);\n    return Math.min(1,innerW/Math.max(1,n.scrollWidth),innerH/Math.max(1,n.scrollHeight));\n  });\n  all.forEach((n,i)=>{\n    if(scales[i]\u003c.99) n.style.transform='scale('+scales[i]+')';\n    n.parentElement.classList.toggle('dense',scales[i]\u003c.78);\n  });\n}\n\n(() => {\n  'use strict';\n  const $ = (selector, root=document) => root.querySelector(selector);\n  const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));\n  const body = document.body;\n  const sheets = $$('.sheet');\n  const links = $$('.tabs a');\n  const input = $('#searchInput');\n  const toolbar = $('.toolbar');\n  const items = [];\n  let page, mode = 'map', scale = 1, sizing = 'auto', matches = [], cursor = -1;\n  const text = node => node ? node.textContent.trim() : '';\n  document.title = [text($('.company')),text($('h1'))].filter(Boolean).join(' ');\n  $$('.print-id').forEach(label=>label.textContent=document.title+'　　'+text(label));\n  const normal = str => str.toLowerCase().replace(/\\s+/g,'');\n  function written(node) {\n    return node ? Array.from(node.childNodes).map(n => n.nodeName==='BR' ? ' ' : n.textContent).join('').trim() : '';\n  }\n  // 명단과 검색 색인은 모두 도면에 적힌 정보를 사용합니다.\n  function prepare(sheet) {\n    const roster = document.createElement('div');\n    roster.className='roster';\n    roster.innerHTML='\u003ctable>\u003cthead>\u003ctr>\u003cth>구역\u003c/th>\u003cth>이름\u003c/th>\u003cth>직위\u003c/th>\u003cth>담당 업무\u003c/th>\u003cth>내선\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003c/tbody>\u003c/table>';\n    const table = $('table',roster);\n    const dept = text($('h2',sheet));\n    table.setAttribute('aria-label',dept+' 명단');\n    $$('.contacts',sheet).forEach(node=>roster.append(node.cloneNode(true)));\n    const rows = $('tbody',roster);\n    $$('.desk,.contact,.place',sheet).forEach(node => {\n      const zone = node.dataset.zone || '';\n      let row, name, fields;\n      if (node.matches('.desk')) {\n        name = text($('strong',node));\n        const badge = $('.tag',node);\n        const role = text($('.role',node));\n        const duty = written($('.duty',node));\n        const num = text($('.phone',node));\n        row = rows.insertRow();\n        const parts = [zone || dept,name,role,duty,num];\n        parts.forEach(part => row.insertCell().textContent = part || '–');\n        if (badge) row.cells[1].append(badge.cloneNode(true));\n        fields = [name, role, duty, num, badge?.title || '', zone, dept];\n      } else if (node.matches('.contact')) {\n        name = node.firstChild.textContent.trim();\n        row = $$('.contact',roster)[$$('.contact',sheet).indexOf(node)];\n        fields = [text(node)];\n      } else {\n        name = text(node);\n        fields = [name];\n      }\n      items.push({sheet,node,row,name,dept,haystack:normal(fields.join(' '))});\n    });\n    $('.paper',sheet).append(roster);\n    const pan=$('.pan',sheet);\n    const guide=document.createElement('div');\n    guide.className='guide';\n    guide.innerHTML='\u003cspan>좌우로 이동\u003c/span>\u003ci>\u003c/i>';\n    guide.hidden=true;\n    pan.before(guide);\n    pan.addEventListener('scroll',()=>positionGuide(pan),{passive:true});\n  }\n  function positionGuide(pan) {\n    const guide=pan.previousElementSibling;\n    guide.hidden = pan.scrollWidth\u003c=pan.clientWidth+1;\n    if(guide.hidden) return;\n    guide.style.setProperty('--start',100*pan.scrollLeft/pan.scrollWidth+'%');\n    guide.style.setProperty('--visible',100*pan.clientWidth/pan.scrollWidth+'%');\n  }\n  function layout() {\n    if (mode==='list') return;\n    const pan = $('.pan',page), box = $('.scale',page), plan = $('.plan',page);\n    const available = pan.clientWidth;\n    const width=1200;\n    if (sizing!=='manual') scale = sizing==='fit' || available>=800 ? Math.min(1,available / width) : 1;\n    plan.style.width = width+'px';\n    plan.style.transform = 'scale('+scale+')';\n    box.style.width = Math.floor(width*scale)+'px';\n    box.style.height = Math.ceil(plan.offsetHeight*scale)+'px';\n    $('#pct').textContent = Math.round(scale*100)+'%';\n    $('#smaller').disabled = scale \u003c= Math.min(.55,available/width)+.001;\n    $('#larger').disabled = scale >= 2;\n    positionGuide(pan);\n  }\n  function setZoom(action) {\n    const pan = $('.pan',page), plan = $('.plan',page);\n    const center = (pan.scrollLeft+pan.clientWidth/2)/scale;\n    const minimum = Math.min(.55,pan.clientWidth/plan.offsetWidth);\n    sizing = action==='fit' ? 'fit' : 'manual';\n    scale = action==='reset' ? 1 : Math.max(minimum,Math.min(2, Math.round((scale+(action==='plus' ? .1 : -.1))*100)/100));\n    layout();\n    pan.scrollLeft = Math.max(0, center*scale-pan.clientWidth/2);\n    if (action==='reset') pan.scrollTop=0;\n    reveal();\n  }\n  function select(sheet) {\n    if (!sheet) return;\n    const changed = sheet!==page;\n    page = sheet;\n    sheets.forEach(s=> s.classList.toggle('selected',s===page));\n    links.forEach(a => {\n      if (a.hash==='#'+sheet.id) a.setAttribute('aria-current','page');\n      else a.removeAttribute('aria-current');\n    });\n    $('.heading',sheet).append(toolbar);\n    const selected=links[sheets.indexOf(sheet)];\n    const tabs=selected.parentNode;\n    tabs.scrollLeft=selected.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-selected.offsetWidth)/2;\n    if(changed) {\n      scale=1;\n      sizing='auto';\n      const pan=$('.pan',page);\n      pan.scrollTop=0; pan.scrollLeft=0;\n      window.scrollTo(0,0);\n    }\n    layout();\n  }\n  function switchMode(next) {\n    mode=next;\n    body.classList.toggle('list',mode==='list');\n    $('#mapView').setAttribute('aria-pressed',String(mode==='map'));\n    $('#listView').setAttribute('aria-pressed',String(mode==='list'));\n    layout();\n    reveal();\n  }\n  function reveal() {\n    const hit=matches[cursor];\n    if (!hit || hit.sheet!==page) return;\n    const focus = mode==='list' ? hit.row : hit.node;\n    if (!focus) return;\n    if (mode==='map') {\n      const pan=$('.pan',page);\n      const r=focus.getBoundingClientRect(), frame=pan.getBoundingClientRect();\n      if(r.left\u003cframe.left+6 || r.right>frame.right-6) pan.scrollLeft+=r.left-frame.left+(r.width-frame.width)/2;\n      if(r.top\u003cframe.top+6 || r.bottom>frame.bottom-6) pan.scrollTop+=r.top-frame.top+(r.height-frame.height)/2;\n    }\n    const bounds=focus.getBoundingClientRect(), header=$('header').getBoundingClientRect();\n    const top=Math.max(0,header.bottom)+12;\n    const bottom=(window.visualViewport?.height||window.innerHeight)-14;\n    if (bounds.top\u003ctop || bounds.bottom>bottom)\n      window.scrollBy(0,bounds.top+bounds.height/2-(top+bottom)/2);\n  }\n  // 초성과 일반 글자를 함께 찾습니다. 별표 사이의 조각은 앞에서부터 차례로 비교합니다.\n  const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';\n  function matcher(query) {\n    const parts = query.split('*').filter(Boolean).map(s=>Array.from(s));\n    return str => {\n      let start=0;\n      for(const part of parts) {\n        let found=false;\n        for(let i=start;i\u003c=str.length-part.length;i++) {\n          if(part.every((ch,j)=> {\n            const letter=str[i+j];\n            if (ch===letter) return true;\n            const n=letter.charCodeAt(0)-0xac00;\n            return n>=0 && n\u003c11172 && initials[Math.floor(n/588)]===ch;\n          })) {\n            start=i+part.length;\n            found=true;\n            break;\n          }\n        }\n        if(!found) return false;\n      }\n      return parts.length>0;\n    };\n  }\n  const mark = (item, token, on) => {\n    item.node.classList.toggle(token,on);\n    item.row?.classList.toggle(token,on);\n  };\n  function go(index) {\n    if(!matches.length) return;\n    if(cursor>=0) mark(matches[cursor],'current',false);\n    cursor=(index+matches.length)%matches.length;\n    const hit=matches[cursor];\n    if(mode==='list' && !hit.row) switchMode('map');\n    if(page!==hit.sheet) select(hit.sheet);\n    mark(hit,'current',true);\n    $('#status').textContent=hit.dept+' · '+hit.name;\n    $('#searchResultCount').textContent=(cursor+1)+' / '+matches.length;\n    reveal();\n  }\n  function search() {\n    matches.forEach(item=>{mark(item,'match',false);mark(item,'current',false)});\n    cursor=-1; matches=[];\n    const query=normal(input.value);\n    const active=!!query.replace(/\\*/g,'');\n    const show=active || $('.search').contains(document.activeElement);\n    body.classList.toggle('searching',active);\n    $('#searchBar').hidden=!show;\n    $('#closeSearch').hidden=!input.value;\n    $('#help').hidden=active;\n    $('#result').hidden=!active;\n    if (!active) return;\n    const check=matcher(query);\n    matches=items.filter(item=>check(item.haystack));\n    matches.forEach(item=>mark(item,'match',true));\n    $('#prevSearch').disabled=$('#nextSearch').disabled=matches.length\u003c2;\n    if(matches.length) go(0);\n    else {\n      $('#status').textContent='검색 결과가 없습니다';\n      $('#searchResultCount').textContent='결과 없음';\n    }\n  }\n  function clearSearch() {\n    input.value='';\n    if($('.search').contains(document.activeElement)) document.activeElement.blur();\n    search();\n  }\n  function arrow(event) {\n    if(!matches.length || event.isComposing || event.keyCode===229) return;\n    if(['Enter','ArrowDown','ArrowUp'].includes(event.key)) {\n      event.preventDefault();\n      go(cursor+(event.key==='ArrowUp' || event.shiftKey ? -1 : 1));\n    }\n  }\n  fitContents(document);\n  sheets.forEach(prepare);\n  body.classList.add('live');\n  select(sheets[Number(body.dataset.preview)]||sheets.find(s=>'#'+s.id===location.hash)||sheets[0]);\n  links.forEach((link,i)=>link.addEventListener('click',e=>{\n    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;\n    e.preventDefault();\n    clearSearch();\n    select(sheets[i]);\n    window.scrollTo(0,0);\n  }));\n  $('#mapView').onclick=()=>switchMode('map');\n  $('#listView').onclick=()=>switchMode('list');\n  $('#smaller').onclick=()=>setZoom('minus');\n  $('#larger').onclick=()=>setZoom('plus');\n  $('#pct').onclick=()=>setZoom('reset');\n  $('#fit').onclick=()=>setZoom('fit');\n  input.addEventListener('input',search);\n  input.addEventListener('focus',()=>{$('#searchBar').hidden=false});\n  input.addEventListener('keydown',arrow);\n  $('.search').addEventListener('focusout',event=>{\n    if(!$('.search').contains(event.relatedTarget) && !normal(input.value).replace(/\\*/g,'')) $('#searchBar').hidden=true;\n  });\n  $('#closeSearch').onclick=clearSearch;\n  $('#nextSearch').onclick=()=>go(cursor+1);\n  $('#prevSearch').onclick=()=>go(cursor-1);\n  $('#insertWildcardBtn').onclick=()=>{\n    input.setRangeText('*',input.selectionStart,input.selectionEnd,'end');\n    input.focus(); search();\n  };\n  const printBox=$('#printOptions'), printToggle=$('#printOpen');\n  function printMenu(show) {\n    printBox.hidden=!show;\n    printToggle.setAttribute('aria-expanded',String(show));\n  }\n  printToggle.onclick=()=>printMenu(printBox.hidden);\n  document.addEventListener('click',e=>{\n    if(!e.target.closest('.print')) printMenu(false);\n  });\n  $('.print').addEventListener('focusout',e=>{\n    if(!$('.print').contains(e.relatedTarget)) printMenu(false);\n  });\n  document.addEventListener('keydown',e=>{\n    if(e.isComposing) return;\n    if(e.key==='Escape') {\n      if(!printBox.hidden) {printMenu(false); printToggle.focus()}\n      else clearSearch();\n    }\n    if(e.key==='/' && document.activeElement!==input && !e.altKey && !e.metaKey && !e.ctrlKey) {\n      e.preventDefault(); input.focus(); input.select();\n    }\n  });\n  function printMaps(all) {\n    printMenu(false);\n    body.classList.toggle('all',all);\n    window.print();\n  }\n  $('#printOne').onclick=()=>printMaps(false);\n  $('#printAll').onclick=()=>printMaps(true);\n  window.addEventListener('afterprint',()=>body.classList.remove('all'));\n  window.addEventListener('resize',()=>{layout();reveal()});\n  document.fonts.ready.then(layout);\n})();\n\n\u003c/script>\n\u003c!--model-->\n\u003c/body>\n\u003c/html>\n";
+const legacyGeometry=[{"h":630,"shapes":[["room",30,26,1138,570],["door",23,268,76,86],["seat",454,65,290,70],["group",1067,169,44,168],["seat",159,169,285,81],["seat",456,169,285,81],["seat",754,169,285,81],["seat",159,256,285,81],["seat",456,256,285,81],["seat",754,256,285,81],["group",1067,381,44,168],["seat",159,381,285,81],["seat",456,381,285,81],["seat",754,381,285,81],["seat",159,468,285,81],["seat",456,468,285,81],["seat",754,468,285,81],["facility",525,576,149,36]]},{"h":684,"shapes":[["room",30,37,1138,377],["door",1099,183,76,86],["seat",125,84,300,81],["seat",125,207,300,81],["seat",437,207,300,81],["seat",750,207,300,81],["seat",125,294,300,81],["seat",437,294,300,81],["seat",750,294,300,81],["room",30,453,1138,203],["door",1099,512,76,86],["seat",125,496,300,81],["facility",125,599,925,37]]},{"h":670,"shapes":[["room",22,22,1154,626],["door",15,347,61,76],["rule",354,24,2,622],["outline",74,51,275,327],["seat",79,56,129,101],["seat",215,56,129,101],["seat",79,164,129,101],["seat",215,164,129,101],["seat",79,272,129,101],["seat",215,272,129,101],["seat",79,415,129,101],["seat",79,523,129,101],["seat",215,415,129,101],["seat",215,523,129,101],["seat",364,56,127,101],["seat",364,164,127,101],["seat",497,56,127,101],["seat",631,56,127,101],["seat",764,56,127,101],["seat",898,56,127,101],["seat",1031,37,127,58],["rule",364,289,794,2],["seat",364,415,127,101],["seat",364,523,127,101],["seat",497,415,127,101],["seat",497,523,127,101],["seat",631,307,127,101],["seat",631,415,127,101],["seat",631,523,127,101],["seat",1031,523,127,101],["vertical",769,466,19,107]]},{"h":576,"shapes":[["room",30,38,586,512],["door",547,251,76,86],["seat",54,94,155,93],["seat",219,76,155,93],["seat",384,76,155,93],["seat",219,179,155,93],["seat",384,179,155,93],["seat",54,429,155,93],["seat",219,327,155,93],["seat",384,327,155,93],["seat",219,429,155,93],["seat",384,429,155,93],["room",640,38,528,296],["seat",664,196,153,110],["seat",827,76,153,110],["seat",827,196,153,110],["seat",991,196,153,110],["room",640,374,528,176],["seat",664,412,153,110],["seat",827,412,153,110],["seat",991,412,153,110]]},{"h":656,"shapes":[["room",22,22,1154,612],["seat",73,47,202,119],["seat",487,47,202,119],["contacts",729,47,269,119],["seat",39,178,131,119],["seat",177,178,131,119],["seat",729,178,131,119],["seat",867,178,131,119],["seat",39,308,131,119],["seat",177,308,131,119],["facility",315,308,131,119],["seat",453,308,131,119],["seat",591,308,131,119],["seat",729,308,131,119],["seat",867,308,131,119],["rule",177,444,821,2],["seat",177,464,131,152],["seat",315,464,131,152],["seat",453,464,131,152],["seat",591,464,131,152],["seat",729,464,131,152],["seat",867,464,131,152],["rule",1010,24,2,608],["seat",1022,62,137,190]]}];
+const modelStart='<script id="seatplan-project" type="application/json">';
+const modelEnd='</scr'+'ipt>';
+const countSeats=d=>d.items.filter(it=>it.kind==='seat').length;
+function exportPage(project){
+  const data=validate(project);
+  const tabs=[],pages=[];
+  data.depts.forEach((d,i)=>{
+    const n=i+1,dept=esc(d.name||'부서 '+n);
+    tabs.push('<a href="#dept-'+n+'"'+(i===0?' aria-current="page"':'')+'><span>'+pad(n)+'</span>'+dept+'</a>');
+    const sorted=d.items.map((it,i)=>({it,i})).sort((a,b)=>a.it.y-b.it.y||a.it.x-b.it.x);
+    pages.push('<section id="dept-'+n+'" class="sheet" aria-labelledby="title-'+n+'">'+
+      '<div class="heading"><h2 id="title-'+n+'">'+dept+'</h2><span class="total">총 <b>'+countSeats(d)+'</b>석</span><div class="print-id">'+pad(n)+'</div></div>'+
+      '<div class="paper"><div class="pan" tabindex="0" role="region" aria-label="'+dept+' 좌석 배치도"><div class="scale"><div class="plan diagram" style="height:'+d.height+'px">'+
+      sorted.map(({it,i})=>shapeHtml(it,i)).join('\n')+'</div></div></div></div></section>');
+  });
+  const model=modelStart+JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')+modelEnd;
+  const sections={tabs:tabs.join('\n'),pages:pages.join('\n'),model,company:esc(data.company),heading:esc(data.title||'부서별 좌석 배치도')};
+  return viewerTemplate.replace(/<!--(tabs|pages|model|company|heading)-->/g,(_,k)=>sections[k]);
+}
+
+// 예전 배치도에서 텍스트와 정해진 클래스만 읽습니다. 첨부한 페이지는 열거나 실행하지 않습니다.
+function readOldMarkup(src){
+  const doc=document.createElement('template');
+  const allowed=new Set('title div span strong b small h1 h2 h3 section aside li main br'.split(' '));
+  const stripped=src.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
+  let out='',end=0;
+  for (const match of stripped.matchAll(/<(\/?)([a-zA-Z0-9]+)([^<>]*)>/g)){
+    out+=stripped.slice(end,match.index).replace(/</g,'&lt;');
+    end=match.index+match[0].length;
+    const tag=match[2].toLowerCase();
+    if(!allowed.has(tag))continue;
+    const cls=(match[3].match(/\bclass="([^"]*)"/)?.[1]||'').split(/\s+/).filter(v=>/^[a-zA-Z0-9_-]+$/.test(v)).join(' ');
+    out+=match[1]?'</'+tag+'>':'<'+tag+' class="'+cls+'">';
+  }
+  doc.innerHTML=out;
+  return doc.content;
+}
+function readLegacy(src) {
+  const root=readOldMarkup(src);
+  const txt=node=>node?.textContent.trim().replace(/\s+/g,' ')||'';
+  const multi=node=>{
+    if(!node)return '';
+    const c=node.cloneNode(true);
+    c.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+    return c.textContent.trim();
+  };
+  const sheets=[...root.querySelectorAll('section.sheet')];
+  const old=sheets.length===0;
+  const headings=[...root.querySelectorAll('h1')];
+  const fail=()=>{throw Error('편집기에서 내려받은 HTML 또는 기존 5개 부서 좌석 배치도를 선택해 주세요.')};
+  if((old && (headings.length!==5||root.querySelectorAll('.card').length!==83))||(!old&&sheets.length!==5))fail();
+  const sourceCards=[...root.querySelectorAll('.card')].filter(c=>txt(c)!=='당직접수대');
+  let seq=0;
+  const depts=legacyGeometry.map(({h,shapes},index)=>{
+    const sheet=sheets[index];
+    const list=s=>Array.from(sheet?.querySelectorAll(s)||[]);
+    const seats=list('.desk'),doors=list('.door'),facilities=list('.facility'),rooms=list('.room'),groups=list('.unit>h3');
+    const name=old?txt(headings[index]).replace(/\s*좌석배치도$/,''):txt(sheet.querySelector('h2'));
+    if(!name||(!old&&seats.length!==shapes.filter(b=>b[0]==='seat').length))fail();
+    let section='',zone='',pos=0;
+    const items=shapes.map(([type,x,y,w,height])=>{
+      const row=shape(type,x,y,w,height,'','gray');
+      if(type==='seat'){
+        const n=old?sourceCards[seq++]:seats.shift();
+        if(!n)fail();
+        const green=n.matches('.jade,.card-green');
+        row.color=green?'blue':n.matches('.neutral,.vacant,.card-gray')?'gray':n.matches('.senior,.service')?'sand':'green';
+        if(!old){
+          row.name=txt(n.querySelector('strong'));
+          row.role=txt(n.querySelector('.role'));
+          row.phone=txt(n.querySelector('.phone'));
+          row.duty=multi(n.querySelector('.duty'));
+          row.tag=txt(n.querySelector('.tag'));
+          if(n.matches('.chief'))row.color='dark';
+        }else{
+          const c=n.cloneNode(true);
+          c.querySelectorAll('.card').forEach(k=>k.remove());
+          const fields=[...c.children].map(multi).filter(v=>v&&!['➔','📍','-'].includes(v));
+          if(['계장님','수정됨'].includes(fields[0]))row.tag=fields.shift().replace('계장님','계장');
+          if(index===4&&pos===18){
+            [row.name,row.role,row.phone]=fields;row.duty=fields.slice(3).join('\n');
+          }else if(fields[0]==='공익.'){
+            [,row.role,row.name,row.duty]=fields;row.color='sand';row.tag='공익';
+          }else if(fields[0]==='통역인'||fields[0]==='가사과 공익'){
+            row.name=fields.at(-1);row.role=fields.length>1?fields[0]:'';
+          }else if(index===2&&pos===24){
+            [row.name,row.role,row.phone]=fields;
+          }else{
+            const [person,...rest]=(fields.shift()||'').split(' ');
+            row.name=person;row.role=rest.join(' ');
+            if(/^\d{4}$/.test(fields.at(-1)))row.phone=fields.pop();
+            row.duty=fields.join('\n');
+          }
+          if((index===0&&pos===0)||(index===2&&pos===24)||(index===4&&pos===18))row.color='dark';
+        }
+        row.zone=zone||section;
+        if(!row.name)fail();
+        pos++;
+      }else if(type==='room'){
+        const r=rooms.shift();
+        row.name=section=old?(index===1?(pos?'1층 당직실':'3층'):index===3?(pos===0?'조사관실 5층':pos===10?'조사관실 분실 3층':'부속실'):''):txt(r?.querySelector(':scope>h3'));
+        zone='';
+      }else if(type==='door'){
+        row.name=txt(doors.shift())||(index===2?'출입문':'출입구');
+      }else if(type==='group'){
+        row.kind='vertical';row.name=zone=txt(groups.shift())||(pos===1?'서무계':'재무계');row.color=pos===1?'green':'blue';
+      }else if(type==='vertical'){
+        row.name=txt(sheet?.querySelector('.side-note'))||'항고·조정·신결';
+        row.y=424;row.w=35;row.h=185;
+      }else if(type==='facility'){
+        row.name=txt(facilities.shift())||['창고 (공익자리)','당직접수대','','','업무용 스캔'][index];
+        if(index!==1)row.kind='label';
+      }else if(type==='contacts'){
+        row.name='주요 내선';
+        row.duty=(old?Array.from(root.querySelectorAll('li')):list('.contact')).map(el=>txt(el).replace(/[📞()]/gu,'').trim()).join('\n');
+      }
+      return row;
+    });
+    return {name,height:h,items};
+  });
+  return validate({version:1,company:txt(root.querySelector('.company,.court'))||txt(root.querySelector('title')).split(' ')[0],title:'부서별 좌석 배치도',depts});
+}
+async function parseFile(file){
+  if(!/\.html?$/i.test(file.name))throw Error('HTML 파일만 열 수 있습니다.');
+  if(file.size>16*1024*1024)throw Error('16MB 이하의 배치도 HTML을 선택해 주세요.');
+  const raw=await file.text();
+  const i=raw.indexOf(modelStart);
+  if(i===-1) return readLegacy(raw);
+  const j=raw.indexOf(modelEnd,i+modelStart.length);
+  if(j===-1)throw Error('편집 데이터가 끝까지 저장되지 않았습니다.');
+  let parsed;
+  try{parsed=JSON.parse(raw.slice(i+modelStart.length,j))}catch{throw Error('편집 데이터를 읽을 수 없습니다. 온전한 HTML을 선택해 주세요.')}
+  return validate(parsed);
+}
+
+// 선택과 복사 버퍼는 편집 세션 안에서만 유지합니다. 도면 데이터에는 기록하지 않습니다.
+let selection=[2],seatBuffer=[],boxMode=false,keepGrid=true;
+const itemsAt=(ids=selection)=>ids.map(i=>current().items[i]);
+// 그룹 번호는 부서 안에서만 유효합니다. 좌석 순서나 표시 이름에 의존하지 않습니다.
+function expandGroups(indices){
+  const ids=new Set(indices),groups=new Set();
+  for(const i of ids){
+    const group=current().items[i].groupId;
+    if(group)groups.add(group);
+  }
+  if(groups.size)current().items.forEach((s,i)=>{if(groups.has(s.groupId))ids.add(i)});
+  return [...ids];
+}
+function oneGroup(seats){
+  return !!seats[0]?.groupId&&seats.every(s=>s.groupId===seats[0].groupId);
+}
+function groupAllocator(department){
+  const used=new Set(department.items.map(s=>s.groupId));
+  let next=1;
+  return ()=>{
+    while(used.has(next))next++;
+    return next++;
+  };
+}
+function changeGrouping(release){
+  const seats=itemsAt();
+  if(seats.length<2||seats.some(s=>s.kind!=='seat'))return;
+  const count=new Set(seats.map(s=>s.groupId).filter(Boolean)).size;
+  if(release?!count:oneGroup(seats))return;
+  remember();
+  if(release){
+    for(const s of seats)delete s.groupId;
+  }else{
+    const id=groupAllocator(current())();
+    for(const s of seats)s.groupId=id;
+  }
+  setBoxMode(false);draw();
+  notify(release?count+'개 그룹을 해제했습니다.':seats.length+'석을 한 그룹으로 묶었습니다.');
+}
+function extent(items){
+  let x=Infinity,y=Infinity,right=0,bottom=0;
+  for(const s of items){
+    x=Math.min(x,s.x);y=Math.min(y,s.y);right=Math.max(right,s.x+s.w);bottom=Math.max(bottom,s.y+s.h);
+  }
+  return {x,y,w:right-x,h:bottom-y};
+}
+function intersects(a,b){
+  return a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
+}
+function setBoxMode(value){
+  boxMode=value;
+  stage.classList.toggle('boxSelect',value);
+  $('#multiMode').setAttribute('aria-pressed',String(value));
+  hint();
+}
+function setSelection(indices,open=false){
+  selection=expandGroups(indices);
+  sequence='';keepGrid=true;
+  chooseMark();showProps();hint();
+  if(open)pane('right');
+  props.scrollTop=0;
+}
+function toggleSeat(i){
+  const seats=selection.filter(j=>current().items[j].kind==='seat');
+  const unit=new Set(expandGroups([i]));
+  setSelection(seats.includes(i)?seats.filter(j=>!unit.has(j)):[...seats,i]);
+}
+function selectAllSeats(){
+  setSelection(current().items.flatMap((n,i)=>n.kind==='seat'?[i]:[]));
+}
+function moveDelta(rect,dx,dy,d=current()){
+  return {dx:clamp(Math.round(dx),-rect.x,W-rect.x-rect.w),dy:clamp(Math.round(dy),-rect.y,d.height-rect.y-rect.h)};
+}
+function translated(seats,{dx,dy}){
+  return seats.map(s=>({...s,x:s.x+dx,y:s.y+dy}));
+}
+function applyPositions(next,key=''){
+  if(!next.some((s,i)=>{
+    const old=current().items[selection[i]];
+    return s.x!==old.x||s.y!==old.y||s.w!==old.w||s.h!==old.h;
+  }))return false;
+  remember(key);
+  selection.forEach((id,i)=>current().items[id]=next[i]);
+  return true;
+}
+function copySeats(){
+  if(selected()?.kind!=='seat')return;
+  seatBuffer=copy(itemsAt());
+  seatCopyActive=true;
+  $('#pasteItems').hidden=false;
+  $('#pasteItems').textContent='붙여넣기 ('+seatBuffer.length+'석)';
+  notify(seatBuffer.length+'석을 복사했습니다. 원하는 부서에서 붙여넣기를 누르세요.');
+}
+function bestPlacement(source,d){
+  const rect=extent(source);
+  const occupied=d.items.filter(s=>!['room','outline','rule'].includes(s.kind));
+  const free=(x,y)=>x>=0&&y>=0&&x+rect.w<=W&&y+rect.h<=d.height&&!occupied.some(s=>intersects({x,y,w:rect.w,h:rect.h},s));
+  const x=rect.x,y=rect.y;
+  for(const [a,b] of [[x,y],[x,y+rect.h+10],[x+rect.w+10,y],[x,y-rect.h-10],[x-rect.w-10,y]]){
+    if(free(a,b))return {dx:a-x,dy:b-y};
+  }
+  // 빈 사각 영역을 우선 찾고, 여유가 부족하면 사본을 조금 옮겨 선택해 둡니다.
+  for(let b=30;b+rect.h<=d.height;b+=10){
+    for(let a=30;a+rect.w<=W;a+=10){
+      if(free(a,b))return {dx:a-x,dy:b-y};
+    }
+  }
+  return moveDelta(rect,x+rect.w+20<=W?20:-20,y+rect.h+20<=d.height?20:-20,d);
+}
+function insertSeats(source,offset=null,target=di,move=false){
+  if(!source.length)return;
+  const d=data.depts[target];
+  if(!move&&data.depts.reduce((n,v)=>n+v.items.length,0)+source.length>3000){
+    notify('한 프로젝트에 항목을 3,000개까지 추가할 수 있습니다.');return;
+  }
+  if(extent(source).h>d.height){notify('대상 부서의 도면 높이가 부족합니다. 먼저 높이를 늘려 주세요.');return}
+  const delta=offset||bestPlacement(source,d);
+  const next=translated(source,delta);
+  // 같은 부서의 원본이나 다른 부서의 기존 그룹과 사본이 연결되지 않도록 합니다.
+  const allocate=groupAllocator(d),mapping=new Map();
+  for(const seat of next){
+    if(!seat.groupId)continue;
+    if(!mapping.has(seat.groupId))mapping.set(seat.groupId,allocate());
+    seat.groupId=mapping.get(seat.groupId);
+  }
+  if(offset&&!delta.dx&&!delta.dy){notify('다른 위치로 끌어서 복제해 주세요.');return}
+  const changedDept=di!==target;
+  remember();
+  if(move){
+    const ids=new Set(selection);
+    current().items=current().items.filter((_,i)=>!ids.has(i));
+  }
+  di=target;
+  selection=next.map(item=>d.items.push(item)-1);
+  if(changedDept)auto=true;
+  pane('center');draw();
+  board.children[selection[0]]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  const overlap=$('#itemWarning')&&!$('#itemWarning').hidden;
+  notify(next.length+(move?'석을 이동했습니다.':'석을 복제했습니다.')+(overlap?' '+$('#itemWarning').textContent:''));
+}
+function deleteSelection(){
+  if(!selection.length)return;
+  const ids=new Set(selection);
+  remember();current().items=current().items.filter((_,i)=>!ids.has(i));selection=[];draw();
+}
+function groupBorder(box){
+  let edge=$('.groupBorder',board);
+  if(!edge){
+    edge=document.createElement('div');edge.className='groupBorder';board.append(edge);
+    if(board.classList.contains('isGroup')){
+      for(const corner of ['nw','ne','sw','se']){
+        const handle=document.createElement('span');
+        handle.className='groupCorner';handle.dataset.corner=corner;
+        handle.title=anchorNames[corner]+' 모서리 · 드래그로 좌석 크기와 간격 비례 조절';
+        edge.append(handle);
+      }
+    }
+  }
+  setRect(edge,box);
+  if(edge.childElementCount){
+    // 도면 경계에서도 손잡이 전체를 잡을 수 있게 합니다.
+    const space={w:box.x,n:box.y,e:W-box.x-box.w,s:current().height-box.y-box.h};
+    for(const [side,n] of Object.entries(space))edge.style.setProperty('--room-'+side,n+'px');
+  }
+}
+function setRect(node,box){
+  Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+}
+function drawMetrics(box){
+  const el=$('#groupSize');
+  if(el)el.textContent='선택 영역　'+box.w+' × '+box.h+' px';
+}
+
+// 서로 충분히 겹치는 가로 띠와 세로 띠를 찾습니다. 직사각형을 이루는 경우에만 행·열 유지가 가능합니다.
+function seatBands(seats,key,size){
+  const lines=[];
+  for(const s of [...seats].sort((a,b)=>a[key]-b[key])){
+    const group=lines.at(-1),first=group?.[0];
+    if(first&&first[key]+first[size]-s[key]>=Math.min(first[size],s[size])/2)group.push(s);
+    else lines.push([s]);
+  }
+  return lines;
+}
+function gridFor(seats){
+  if(seats.length<4)return null;
+  const rows=seatBands(seats,'y','h'),cols=seatBands(seats,'x','w');
+  if(rows.length<2||cols.length<2||rows.length*cols.length!==seats.length)return null;
+  const colIndex=new Map();
+  cols.forEach((col,i)=>col.forEach(s=>colIndex.set(s,i)));
+  return rows.every(r=>r.length===cols.length&&new Set(r.map(s=>colIndex.get(s))).size===cols.length)?{rows,cols}:null;
+}
+// 간격은 같은 행 또는 열에서 이웃한 두 좌석의 테두리 사이를 잽니다.
+// 양 축의 줄을 이동 전에 잡아 두어 한 축의 수정이 다른 축의 순서를 바꾸지 않게 합니다.
+function gapLines(seats,axis){
+  const horiz=axis==='x',size=horiz?'w':'h';
+  const lines=seatBands(seats,horiz?'y':'x',horiz?'h':'w').filter(line=>line.length>1);
+  if(!lines.length){
+    // 대각선으로 떨어진 좌석도 해당 방향에서 순서가 분명하면 간격을 줄 수 있습니다.
+    const order=[...seats].sort((a,b)=>a[axis]-b[axis]);
+    if(order.every((s,i)=>!i||order[i-1][axis]+order[i-1][size]<=s[axis]))lines.push(order);
+  }
+  const values=new Set(),start=Math.min(...seats.map(s=>s[axis]));
+  let max=Infinity;
+  for(const line of lines){
+    line.sort((a,b)=>a[axis]-b[axis]||a[size]-b[size]);
+    let free=(horiz?W:current().height)-(line[0][axis]-start);
+    for(let i=0;i<line.length;i++){
+      free-=line[i][size];
+      if(i)values.add(line[i][axis]-line[i-1][axis]-line[i-1][size]);
+    }
+    max=Math.min(max,Math.floor(free/(line.length-1)));
+  }
+  const value=values.size===1?[...values][0]:null;
+  return {lines,values,value,max,size};
+}
+function gapControls(){
+  const field=(axis,label)=>'<label>'+label+'<input type="number" inputmode="numeric" min="0" step="1" id="gap'+axis.toUpperCase()+'" data-gap="'+axis+'" aria-describedby="gapNote"></label>';
+  return '<section class="gapTools"><div class="subhead"><h3>그룹 간격 조절</h3><span class="dim">크기 유지 · px</span></div>'+
+    '<div class="scaleFields gapFields">'+field('x','가로 간격')+field('y','세로 간격')+button('applyGaps','간격 적용','bordered',true)+'</div>'+
+    '<p id="gapNote" class="dim" aria-live="polite"></p></section>';
+}
+function showGaps(seats){
+  let mixed=false,overlap=false;
+  for(const input of $$('[data-gap]',props)){
+    const {lines,value,values,max}=gapLines(seats,input.dataset.gap);
+    input.disabled=!lines.length;
+    input.placeholder=!lines.length?'해당 없음':values.size>1?'혼합':'겹침';
+    input.value=input.defaultValue=value!=null&&value>=0?String(value):'';
+    if(max>=0&&Number.isFinite(max))input.max=String(max);
+    else input.removeAttribute('max');
+    mixed||=values.size>1;
+    overlap||=value!=null&&value<0;
+  }
+  const note=$('#gapNote');
+  note.classList.remove('invalid');
+  note.textContent=mixed||overlap?'빈칸은 기존 간격을 유지합니다.':'좌석 테두리 사이의 간격입니다.';
+  $('#applyGaps').disabled=true;
+}
+function gapPreview(){
+  if(!$('#gapNote')||selection.length<2||!oneGroup(itemsAt()))return;
+  const next=itemsAt().map(s=>({...s})),note=$('#gapNote');
+  const rules=[];
+  function invalid(message){
+    $('#applyGaps').disabled=true;
+    note.classList.toggle('invalid',!!message);
+    note.textContent=message||'바꿀 간격만 입력하세요.';
+  }
+  for(const input of $$('[data-gap]',props)){
+    if(input.disabled)continue;
+    if(input.validity.badInput)return invalid('0 이상의 정수로 입력하세요.');
+    if(input.value===''||input.value===input.defaultValue)continue;
+    const gap=input.valueAsNumber,axis=input.dataset.gap;
+    if(!Number.isInteger(gap)||gap<0)return invalid('간격은 0 이상의 정수로 입력하세요.');
+    const {lines,max,size}=gapLines(next,axis);
+    if(max<0)return invalid('도면에 좌석이 모두 들어가지 않습니다.');
+    if(gap>max)return invalid((axis==='x'?'가로':'세로')+' 간격은 최대 '+max+'px까지 가능합니다.');
+    rules.push({lines,axis,size,gap});
+  }
+  if(!rules.length)return invalid('');
+  for(const {lines,axis,size,gap} of rules){
+    for(const line of lines){
+      for(let i=1;i<line.length;i++){
+        line[i][axis]=line[i-1][axis]+line[i-1][size]+gap;
+      }
+    }
+  }
+  const box=extent(next),delta=moveDelta(box,0,0);
+  note.classList.remove('invalid');
+  note.textContent='적용 후 '+box.w+' × '+box.h+' px'+(delta.dx||delta.dy?' · 도면 안으로 이동':'');
+  $('#applyGaps').disabled=false;
+  return translated(next,delta);
+}
+function applyGaps(){
+  const next=gapPreview();
+  if(!next)return;
+  if(!applyPositions(next))return notify('이미 입력한 간격과 같습니다.');
+  draw();
+  notify('좌석 크기를 유지하고 간격을 조절했습니다.');
+}
+const sizeLabel=(it,i)=>pad(i+1)+'　'+(it.name||'공석')+' ('+it.w+' × '+it.h+')';
+function sizeControls(seats){
+  const options=seats.map((it,i)=>'<option value="'+i+'">'+esc(sizeLabel(it,i))+'</option>').join('');
+  const numeric=(axis,min,max)=>'<label>'+geomLabels[axis]+'<input type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" required data-size="'+axis+'" value="'+seats[0][axis]+'"></label>';
+  return '<section class="sizeTools"><div class="subhead"><h3>좌석 크기 맞춤</h3><span class="dim">px</span></div>'+
+    '<label class="baseLabel">기준 좌석<select id="sizeBase">'+options+'</select></label>'+
+    '<div class="row">'+numeric('w',48,W)+numeric('h',32,current().height)+'</div>'+
+    '<div class="selectionGrid">'+button('matchWidth','너비 맞춤')+button('matchHeight','높이 맞춤')+button('matchBoth','둘 다 맞춤')+'</div></section>';
+}
+function useSizeBase(seats=itemsAt()){
+  const select=$('#sizeBase'),index=Number(select.value),seat=seats[index];
+  select.selectedOptions[0].textContent=sizeLabel(seat,index);
+  for(const input of $$('[data-size]',props))input.value=seat[input.dataset.size];
+}
+function matchSize(axes){
+  if(selection.length<2)return;
+  const base=$('#sizeBase').value,inputs=$$('[data-size]',props);
+  const desired={},next=copy(itemsAt());
+  for(const input of inputs){
+    const axis=input.dataset.size;
+    if(!axes.includes(axis))continue;
+    if(!input.reportValidity())return;
+    desired[axis]=input.valueAsNumber;
+  }
+  for(const it of next)Object.assign(it,desired);
+  const area=extent(next);
+  if(area.w>W||area.h>current().height){
+    const wide=area.w>W;
+    const limit=wide?W-area.w+desired.w:current().height-area.h+desired.h;
+    notify('현재 배치에서는 '+(wide?'너비를 ':'높이를 ')+limit+'px 이하로 입력해 주세요.');
+    const field=inputs[wide?0:1];field.focus();field.select();return;
+  }
+  // 오른쪽이나 아래가 도면을 벗어날 때에만 같은 거리만큼 함께 이동합니다.
+  const delta=moveDelta(area,0,0);
+  if(!applyPositions(translated(next,delta)))return notify('이미 입력한 크기와 같습니다.');
+  draw();
+  $('#sizeBase').value=base;
+  for(const input of inputs)$('[data-size="'+input.dataset.size+'"]',props).value=input.value;
+  const msg=axes==='wh'?'크기':axes==='w'?'너비':'높이';
+  notify(selection.length+'석의 '+msg+'를 맞췄습니다.'+(delta.dx||delta.dy?' 도면 안에 맞게 함께 이동했습니다.':''));
+}
+function batchPanel(){
+  const seats=itemsAt(),grid=gridFor(seats),grouped=grid&&keepGrid;
+  const single=oneGroup(seats),hasGroup=seats.some(s=>s.groupId);
+  const places=single?orderedPlaces():seats.map((seat,i)=>({seat,index:selection[i]}));
+  const names=places.map(({seat,index})=>'<button type="button" data-detail="'+index+'" title="좌석 정보 편집">'+esc(seat.name||'공석')+'</button>');
+  const options=data.depts.map((v,i)=>di===i?'':'<option value="'+i+'">'+esc(v.name||'부서 '+(i+1))+'</option>').join('');
+  const buttons=(axis,names)=>'<div class="selectionGrid">'+names.map((s,i)=>'<button class="bordered" data-align="'+axis+i+'">'+s+'</button>').join('')+'</div>';
+  props.innerHTML='<section class="batch"><div class="subhead"><h2>'+(single?'좌석 그룹 · '+seats.length+'석':seats.length+'석 선택')+'</h2>'+button('clearGroup','선택 해제','txt')+'</div>'+
+    '<p class="selectedDesc">'+names.join(' · ')+'</p>'+
+    (single?'<div class="selectionGrid rosterTools">'+
+      '<button id="pasteRoster" class="bordered" aria-haspopup="dialog" aria-keyshortcuts="Control+v Meta+v">엑셀 명단 붙여넣기<kbd>Ctrl+V</kbd></button>'+
+      '<button id="copyRoster" class="bordered" aria-keyshortcuts="Control+Alt+c Meta+Alt+c" title="왼쪽 위부터 이름, 직위, 내선번호, 담당 업무를 네 열로 복사">엑셀용 복사<kbd>Ctrl+Alt+C</kbd></button></div>':'')+
+    '<div class="selectionGrid half groupTools">'+button('groupSeats',hasGroup&&!single?'한 그룹으로 묶기':'그룹 묶기','bordered',single)+button('ungroupSeats','그룹 해제','bordered',!hasGroup)+'</div>'+
+    '<div class="selectionGrid">'+button('copyItem','복제')+button('copySeats','좌석 복사')+button('delItem','삭제','bordered danger')+'</div>'+
+    '<p class="metrics" id="groupSize"></p><p id="itemWarning" class="warning" hidden></p></section>'+
+    (single?gapControls()+scaleControls():'')+sizeControls(seats)+
+    '<section class="arrange"><h3>가로로 정렬</h3>'+buttons('y',['위쪽','가운데','아래쪽'])+
+    '<h3>세로로 정렬</h3>'+buttons('x',['왼쪽','중앙','오른쪽'])+
+    '<h3>간격 균등 분배</h3><div class="selectionGrid half">'+
+    button('equalX','가로 간격','bordered',(grouped?grid.cols.length:seats.length)<3)+
+    button('equalY','세로 간격','bordered',(grouped?grid.rows.length:seats.length)<3)+'</div>'+
+    (grid?'<label class="checkLine"><input id="keepGrid" type="checkbox" '+(keepGrid?'checked':'')+'>행과 열 유지 ('+grid.rows.length+'행 '+grid.cols.length+'열)</label>':'')+
+    '<p class="dim">한 줄에 3석 이상일 때 양 끝 좌석은 그대로 두고 사이 간격을 맞춥니다.</p></section>'+
+    (options?'<section><h3>다른 부서로 보내기</h3><label><select id="dest" aria-label="대상 부서">'+options+'</select></label><div class="selectionGrid half">'+button('copyTo','부서에 복사')+button('moveItem','부서로 이동')+'</div></section>':'')+
+    '<section class="batch"><h3>선택과 복제</h3><p class="keys">이름 클릭 또는 좌석 더블 클릭으로 개별 편집<br>Ctrl+G 그룹 묶기 · Ctrl+Shift+G 그룹 해제<br>Shift 클릭으로 좌석이나 그룹 추가·해제<br>Alt 드래그로 원하는 위치에 복제<br>Ctrl+C로 복사 · Ctrl+V로 붙여넣기</p></section>';
+  $('#groupSeats').title='선택을 한 그룹으로 묶기 (Ctrl+G)';
+  $('#ungroupSeats').title='선택한 그룹 해제 (Ctrl+Shift+G)';
+  if(single)showGaps(seats);
+  drawMetrics(extent(seats));
+}
+function arrange(axis,mode){
+  if(selection.length<2)return;
+  const next=copy(itemsAt()),grid=keepGrid&&gridFor(next);
+  const horizontal=axis==='x',size=horizontal?'w':'h';
+  const groups=grid?(mode==='equal'?horizontal?grid.rows:grid.cols:horizontal?grid.cols:grid.rows):[next];
+  for(const group of groups){
+    if(mode!=='equal'){
+      const box=extent(group);
+      for(const it of group)it[axis]=Math.round(box[axis]+(box[size]-it[size])*mode/2);
+      continue;
+    }
+    if(group.length<3)continue;
+    const ordered=[...group].sort((a,b)=>a[axis]-b[axis]||a[size]-b[size]);
+    const last=ordered.at(-1);
+    const space=last[axis]+last[size]-ordered[0][axis]-ordered.reduce((sum,v)=>sum+v[size],0);
+    if(space<0){notify('간격을 나눌 공간이 부족합니다. 양 끝 좌석을 더 벌려 주세요.');return}
+    let start=ordered[0][axis]+ordered[0][size];
+    for(let i=1;i<ordered.length-1;i++){
+      ordered[i][axis]=start+Math.round(i*space/(ordered.length-1));
+      start+=ordered[i][size];
+    }
+  }
+  if(applyPositions(next))draw();
+  else notify(mode==='equal'?'이미 간격이 동일합니다.':'이미 정렬되어 있습니다.');
+}
+
+// 기준점과 드래그를 시작한 순간의 좌표만으로 계산합니다.
+// 한 프레임의 반올림 결과를 다음 프레임의 계산에 사용하지 않습니다.
+const anchorNames={nw:'왼쪽 위',ne:'오른쪽 위',sw:'왼쪽 아래',se:'오른쪽 아래',center:'중앙'};
+const opposite={nw:'se',ne:'sw',sw:'ne',se:'nw'};
+let fixedCorner='nw';
+function scalePlan(seats,fixed){
+  const box=extent(seats);
+  const fx=fixed==='center' ? 0.5 : fixed.endsWith('e')?1:0;
+  const fy=fixed==='center' ? 0.5 : fixed.startsWith('s')?1:0;
+  const x=box.x+box.w*fx,y=box.y+box.h*fy;
+  // 기존 좌석이 최소 규격보다 작아도 현재 크기에서 갑자기 커지지 않습니다.
+  const min=Math.min(1,Math.max(...seats.map(s=>Math.max(48/s.w,32/s.h))));
+  const max=Math.min(fx?x/(box.w*fx):Infinity,fx<1?(W-x)/(box.w*(1-fx)):Infinity,
+                     fy?y/(box.h*fy):Infinity,fy<1?(current().height-y)/(box.h*(1-fy)):Infinity);
+  return {seats,x,y,min,max};
+}
+function scaledSeats(plan,ratio){
+  const {x,y}=plan;
+  // 위치와 크기를 따로 반올림하면 맞닿은 좌석이 겹칠 수 있어 테두리 좌표를 공유합니다.
+  const X=n=>Math.round(x+(n-x)*ratio+1e-8),Y=n=>Math.round(y+(n-y)*ratio+1e-8);
+  return plan.seats.map(s=>{
+    const left=X(s.x),top=Y(s.y);
+    return {...s,x:left,y:top,w:X(s.x+s.w)-left,h:Y(s.y+s.h)-top};
+  });
+}
+const percent=ratio=>Math.round(ratio*1000)/10+'%';
+function scaleControls(){
+  const options=Object.entries(anchorNames).map(([k,l])=>'<option value="'+k+'" '+(fixedCorner===k?'selected':'')+'>'+l+'</option>').join('');
+  return '<section class="scaleTools"><div class="subhead"><h3>그룹 비율 조절</h3><span class="dim">좌석과 간격</span></div>'+
+    '<div class="scaleFields"><label>고정점<select id="scaleAnchor">'+options+'</select></label>'+
+    '<label>배율 (%)<input type="number" inputmode="decimal" id="groupPercent" step="any" min="0.1" required value="100"></label>'+
+    button('applyScale','적용','bordered')+'</div>'+
+    '<p class="dim" id="scaleNote" aria-live="polite">모서리 드래그 · Shift로 5%씩 조절</p></section>';
+}
+function checkScale(){
+  const input=$('#groupPercent'),target=$('#scaleNote');
+  if(!input||selection.length<2||!oneGroup(itemsAt()))return;
+  const plan=scalePlan(itemsAt(),fixedCorner),ratio=input.valueAsNumber/100;
+  const ok=Number.isFinite(ratio)&&ratio>=plan.min-1e-9&&ratio<=plan.max+1e-9;
+  target.classList.toggle('invalid',!ok);
+  $('#applyScale').disabled=!ok;
+  if(!ok){
+    const min=Math.ceil(plan.min*1000-1e-7)/10,max=Math.floor(plan.max*1000+1e-7)/10;
+    target.textContent='가능한 배율은 '+min+'% ~ '+max+'%입니다.';
+    return;
+  }
+  const seats=scaledSeats(plan,clamp(ratio,plan.min,plan.max)),bounds=extent(seats);
+  target.textContent='적용 후 '+bounds.w+' × '+bounds.h+' px';
+  return seats;
+}
+function applyScale(){
+  const next=checkScale();
+  if(!next)return;
+  if(!applyPositions(next))return notify('현재 그룹 크기와 같습니다.');
+  draw();
+  const area=extent(next);
+  notify('그룹 크기를 '+area.w+' × '+area.h+' px로 조절했습니다.');
+}
+function resizeGroup(d,dx,dy,e){
+  const {w,h}=d.rect,corner=d.corner;
+  const sx=corner.endsWith('e')?1:-1,sy=corner.startsWith('s')?1:-1;
+  const fixed=e.altKey?'center':opposite[corner];
+  if(d.fixed!==fixed){
+    d.fixed=fixed;
+    d.plan=scalePlan(d.orig,fixed);
+    $('.groupBorder',board).dataset.fixed=fixed;
+  }
+  // 포인터 이동량을 대각선에 투영해 가로와 세로에 같은 비율을 적용합니다.
+  let requested=1+(sx*w*dx+sy*h*dy)/(w*w+h*h)*(e.altKey?2:1);
+  if(e.shiftKey)requested=Math.round(requested*20)/20;
+  const ratio=clamp(requested,d.plan.min,d.plan.max);
+  d.next=scaledSeats(d.plan,ratio);
+  const area=extent(d.next);
+  for(const [i,s] of d.next.entries()){
+    const node=d.nodes[i];
+    setRect(node,s);
+    node.classList.toggle('wide',s.w>=234);
+    node.classList.toggle('tight',s.w<234);
+    node.classList.toggle('small',s.w<154);
+  }
+  fitContents(board,d.contents);
+  groupBorder(area);drawMetrics(area);
+  const hit=showConflicts(d.next);
+  const limit=requested<d.plan.min?'최소 크기':requested>d.plan.max?'도면 끝':'';
+  const label=$('#scaleReadout');
+  label.hidden=false;
+  label.classList.toggle('conflict',hit);
+  label.textContent=percent(ratio)+'　'+area.w+' × '+area.h+' px'+(limit?' · '+limit:'')+(hit?' · 좌석 겹침':'');
+  locateScaleReadout(label,e,corner);
+  $('#groupPercent').value=Math.round(ratio*1000)/10;
+  $('#scaleAnchor').value=fixed;
+  showGaps(d.next);
+  useSizeBase(d.next);
+  $('#scaleNote').textContent=hit?'다른 좌석과 겹칩니다.':limit||'Esc를 누르면 조절을 취소합니다.';
+}
+function locateScaleReadout(label,e,corner){
+  // 손잡이 옆, 그룹 위·아래 순으로 빈 공간을 확인해 좌석 이름을 가리지 않습니다.
+  const frame=stage.getBoundingClientRect(),rect=$('.groupBorder',board).getBoundingClientRect();
+  const w=label.offsetWidth,h=label.offsetHeight,touch=e.pointerType==='touch';
+  const left=clamp(e.clientX-w/2,frame.left+5,frame.right-w-5);
+  const top=clamp(e.clientY-h-(touch?48:14),frame.top+5,frame.bottom-h-5);
+  const side=corner.endsWith('e')?rect.right+20:rect.left-20-w;
+  const above=[left,rect.top-h-(touch?46:20)],below=[left,rect.bottom+(touch?46:20)];
+  const choices=corner.startsWith('n')||touch?[above,below]:[below,above];
+  choices.unshift([side,top]);
+  const position=choices.find(([x,y])=>x>frame.left+4&&x+w<frame.right-4&&y>frame.top+4&&y+h<frame.bottom-4);
+  const [x,y]=position||[left,top];
+  label.style.left=x+'px';label.style.top=y+'px';
+}
+
+// 구역, 출입구, 시설을 제외하고 현재 부서의 좌석끼리만 검사합니다.
+let conflicts=new Map();
+function showConflicts(preview){
+  const staged=preview?new Map(selection.map((id,i)=>[id,preview[i]])):null;
+  const seats=[];
+  current().items.forEach((s,i)=>{
+    if(s.kind==='seat')seats.push({id:i,seat:staged?.get(i)||s});
+  });
+  seats.sort((a,b)=>a.seat.x-b.seat.x);
+  const pairs=new Map();
+  for(let i=0;i<seats.length;i++){
+    const a=seats[i];
+    for(let j=i+1;j<seats.length;j++){
+      const b=seats[j];
+      if(b.seat.x>=a.seat.x+a.seat.w)break;
+      if(!intersects(a.seat,b.seat))continue;
+      if(!pairs.has(a.id))pairs.set(a.id,b.id);
+      if(!pairs.has(b.id))pairs.set(b.id,a.id);
+    }
+  }
+  for(const i of conflicts.keys())if(!pairs.has(i))board.children[i]?.classList.remove('conflict');
+  for(const i of pairs.keys())board.children[i]?.classList.add('conflict');
+  conflicts=pairs;
+  const button=$('#overlaps');
+  button.hidden=!pairs.size;
+  button.textContent='겹침 '+pairs.size+'석';
+  return selection.some(i=>pairs.has(i));
+}
+function inspectConflicts(){
+  if(!conflicts.size)return;
+  const name=i=>esc(current().items[i].name||'공석')+' ('+pad(i+1)+')';
+  const rows=Array.from(conflicts,([i,j])=>'<button data-locate="'+i+'">'+name(i)+'<small>'+name(j)+' 좌석과 겹침</small></button>').join('');
+  popup('겹친 좌석 '+conflicts.size+'석','<p>좌석 이름을 누르면 도면에서 해당 위치로 이동합니다. 그룹에 속한 좌석은 그룹 전체가 선택됩니다.</p><div class="choices">'+rows+'</div>');
+  for(const button of $$('[data-locate]',modal))button.onclick=()=>{
+    const index=Number(button.dataset.locate);
+    modal.close();setBoxMode(false);pane('center');setSelection([index]);
+    board.children[index].scrollIntoView({block:'center',inline:'center'});
+  };
+}
+
+// 입력값만 이번 편집 세션에서 재사용합니다. 도면에는 일반 좌석과 그룹 정보만 저장합니다.
+let lastSeatGrid=null;
+function gridPosition(w,h,height,blocks){
+  // 빈 사각형의 윗변은 여백 또는 기존 항목의 아랫변에 둘 수 있습니다.
+  for(const [margin,gutter] of [[40,10],[0,0]]){
+    const right=W-margin,bottom=height-margin;
+    if(margin+w>right||margin+h>bottom)continue;
+    const tops=new Set([margin]);
+    for(const b of blocks)if(b.y+b.h+gutter>=margin)tops.add(b.y+b.h+gutter);
+    for(const y of [...tops].sort((a,b)=>a-b)){
+      if(y+h>bottom)break;
+      let x=margin;
+      for(const b of blocks){
+        if(b.x>=x+w+gutter)break;
+        if(b.y>=y+h+gutter||b.y+b.h+gutter<=y)continue;
+        x=Math.max(x,b.x+b.w+gutter);
+        if(x+w>right)break;
+      }
+      if(x+w<=right)return {x,y};
+    }
+  }
+  // 빈 공간이 부족하면 기존 항목을 적게 가리는 위치를 제안하고 겹침을 표시합니다.
+  let best=null,score=Infinity;
+  for(const fy of [0,.5,1,.25,.75])for(const fx of [.5,0,1,.25,.75]){
+    const x=Math.round((W-w)*fx),y=Math.round((height-h)*fy);
+    let area=0;
+    for(const b of blocks){
+      area+=Math.max(0,Math.min(x+w,b.x+b.w)-Math.max(x,b.x))*Math.max(0,Math.min(y+h,b.y+b.h)-Math.max(y,b.y));
+      if(area>=score)break;
+    }
+    if(area<score){score=area;best={x,y}}
+  }
+  return best;
+}
+function openSeatGrid(){
+  const dept=current(),height=dept.height;
+  const blocks=dept.items.filter(it=>!['room','outline','rule'].includes(it.kind)).sort((a,b)=>a.x-b.x);
+  const capacity=3000-data.depts.reduce((n,d)=>n+d.items.length,0);
+  const initial=lastSeatGrid||{cols:2,rows:2,w:190,h:60,gapX:20,gapY:10};
+  const fields=[
+    ['cols','가로 개수 (열)',1,Math.floor(W/48)],['rows','세로 개수 (행)',1,Math.floor(height/32)],
+    ['w','좌석 너비',48,W],['h','좌석 높이',32,height],
+    ['gapX','가로 간격',0,W],['gapY','세로 간격',0,height]
+  ];
+  const inputs=fields.map(([key,name,min,max])=>'<label>'+name+
+    '<input id="grid'+key[0].toUpperCase()+key.slice(1)+'" data-grid="'+key+'" type="number" inputmode="numeric" autocomplete="off" required min="'+min+'" max="'+max+'" step="1" value="'+initial[key]+'"></label>').join('');
+  const html='<div id="gridMaker" tabindex="-1" autofocus><div class="gridForm"><div class="subhead"><h3>배치 설정</h3><span>크기·간격은 px</span></div>'+
+    '<div class="gridInputs">'+inputs+'</div></div>'+
+    '<div class="gridPlan"><div class="subhead"><h3>배치 미리보기</h3>'+button('gridAuto','자동 배치','txt')+'</div>'+
+    '<div class="mapFrame"><canvas id="gridPreview" width="'+W+'" height="'+height+'" tabindex="0" aria-label="배치할 위치를 누르거나 방향키로 조절"></canvas></div>'+
+    '<p id="gridHint" aria-live="polite"></p></div></div>'+
+    '<div id="gridSummary" aria-live="polite"><div><strong id="gridCount"></strong><span id="gridArea"></span></div><span id="gridGrouping"></span></div>';
+  popup('좌석 일괄 추가',html,button('gridCreate','좌석 추가','main'),()=>{
+    const maker=$('#gridMaker'),map=$('#gridPreview'),ctx=map.getContext('2d');
+    const f=Object.fromEntries($$('[data-grid]',maker).map(el=>[el.dataset.grid,el]));
+    const add=$('#gridCreate'),autoPlace=$('#gridAuto'),note=$('#gridHint'),error=$('.error',modal);
+    let config=null,position=null,manual=false,gesture=null;
+    function background(){
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,W,height);
+      for(const it of dept.items){
+        if(it.kind==='room'||it.kind==='outline'){
+          ctx.strokeStyle='#b9c9c6';ctx.lineWidth=5;ctx.strokeRect(it.x,it.y,it.w,it.h);
+        }else{
+          ctx.fillStyle=it.kind==='seat'?'#d6dfdd':'#b3c1bf';ctx.fillRect(it.x,it.y,it.w,it.h);
+        }
+      }
+    }
+    // 미리보기와 실제 생성에 같은 좌표 계산을 사용합니다.
+    function cells(){
+      const {cols,count,w,h,gapX,gapY}=config;
+      return Array.from({length:count},(_,i)=>({x:position.x+(i%cols)*(w+gapX),
+        y:position.y+Math.floor(i/cols)*(h+gapY),w,h}));
+    }
+    function locate(x,y){
+      position={x:clamp(Math.round(x),0,W-config.width),y:clamp(Math.round(y),0,height-config.height)};
+      autoPlace.disabled=!manual;
+      background();
+      let conflict=0;
+      for(const seat of cells()){
+        const occupied=blocks.some(b=>intersects(seat,b));
+        if(occupied)conflict++;
+        ctx.fillStyle=occupied?'#ffe2be':'#bde1d6';
+        ctx.strokeStyle=occupied?'#ae501d':'#146355';
+        ctx.fillRect(seat.x,seat.y,seat.w,seat.h);
+        ctx.lineWidth=5;
+        ctx.strokeRect(seat.x+2.5,seat.y+2.5,seat.w-5,seat.h-5);
+      }
+      note.classList.toggle('occupied',conflict>0);
+      note.textContent=conflict?conflict+'석이 기존 항목과 겹칩니다. 미리보기에서 위치를 바꿀 수 있습니다.':'녹색 좌석을 끌거나 추가할 위치를 누르세요.';
+    }
+    function render(){
+      config=null;
+      error.hidden=true;add.disabled=true;autoPlace.disabled=true;note.hidden=true;
+      add.textContent='좌석 추가';
+      $('#gridCount').textContent='개수와 크기를 확인하세요.';
+      $('#gridArea').textContent='';$('#gridGrouping').textContent='';
+      f.gapX.disabled=f.cols.valueAsNumber===1;
+      f.gapY.disabled=f.rows.valueAsNumber===1;
+      const values={};
+      function fail(text){
+        error.textContent=text;error.hidden=false;map.setAttribute('aria-disabled','true');background();
+      }
+      for(const [k,label,min,max] of fields){
+        const n=f[k].valueAsNumber,ok=Number.isInteger(n)&&n>=min&&n<=max;
+        if(!f[k].disabled&&!ok)return fail(label+' 항목에 '+min+'~'+max+' 사이의 정수를 입력하세요.');
+        values[k]=ok?n:initial[k];
+      }
+      const {cols,rows,w,h,gapX,gapY}=values;
+      const count=cols*rows,width=cols*w+(cols-1)*gapX,depth=rows*h+(rows-1)*gapY;
+      $('#gridCount').textContent='총 '+count+'석';
+      $('#gridArea').textContent=width+' × '+depth+' px';
+      if(count>capacity)return fail('프로젝트 한도까지 '+capacity+'개 항목을 더 추가할 수 있습니다.');
+      if(width>W||depth>height){
+        const which=width>W&&depth>height?'가로와 세로':width>W?'가로':'세로';
+        return fail('도면 크기('+W+' × '+height+' px)를 초과합니다. '+which+' 방향의 개수, 크기 또는 간격을 줄여 주세요.');
+      }
+      config={...values,width,height:depth,count,values};
+      $('#gridGrouping').textContent=count===1?'단일 좌석으로 추가':'한 그룹으로 자동 묶기';
+      add.disabled=false;add.textContent=count+'석 추가';
+      note.hidden=false;map.removeAttribute('aria-disabled');
+      const next=manual&&position?position:gridPosition(width,depth,height,blocks);
+      locate(next.x,next.y);
+    }
+    function commit(){
+      if(add.disabled||!config||!modal.open||current()!==dept)return;
+      const group=config.count>1?{groupId:groupAllocator(dept)()}:{};
+      const seats=cells().map(s=>shape('seat',s.x,s.y,s.w,s.h,'',defaults.seat[3],group));
+      lastSeatGrid=config.values;
+      modal.close();remember();
+      selection=seats.map(s=>dept.items.push(s)-1);
+      keepGrid=true;setBoxMode(false);pane('center');draw();props.scrollTop=0;
+      const node=$('.groupBorder',board)||board.children[selection[0]];
+      node.scrollIntoView({block:'nearest',inline:'nearest'});
+      notify(seats.length===1?'좌석을 추가했습니다.':seats.length+'석을 한 그룹으로 추가했습니다.');
+    }
+    function point(e){
+      const r=map.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*height/r.height};
+    }
+    function move(e){
+      if(!gesture||gesture.id!==e.pointerId||!config)return;
+      const p=point(e),step=$('#snap').checked?10:1;
+      manual=true;
+      locate(Math.round((p.x-gesture.dx)/step)*step,Math.round((p.y-gesture.dy)/step)*step);
+    }
+    map.onpointerdown=e=>{
+      if(!config||e.button!==0||!e.isPrimary)return;
+      e.preventDefault();map.focus({preventScroll:true});
+      const p=point(e),dx=p.x-position.x,dy=p.y-position.y;
+      const inside=dx>=0&&dy>=0&&dx<=config.width&&dy<=config.height;
+      gesture={id:e.pointerId,dx:inside?dx:config.width/2,dy:inside?dy:config.height/2};
+      map.setPointerCapture(e.pointerId);move(e);
+    };
+    map.onpointermove=move;
+    map.onlostpointercapture=()=>{gesture=null};
+    map.onpointerup=e=>{move(e);gesture=null};
+    map.onkeydown=e=>{
+      const n=e.shiftKey?10:1;
+      const delta={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];
+      if(!config||!delta)return;
+      e.preventDefault();manual=true;locate(position.x+delta[0],position.y+delta[1]);
+    };
+    maker.oninput=render;
+    maker.onkeydown=e=>{
+      if(!e.isComposing&&e.key==='Enter'&&e.target.matches('input,canvas')){e.preventDefault();commit()}
+    };
+    autoPlace.onclick=()=>{manual=false;render()};
+    add.onclick=commit;
+    render();
+    if(!matchMedia('(pointer:coarse)').matches){f.cols.focus();f.cols.select()}
+  });
+}
+
+// 엑셀에서는 사용자가 붙여넣은 탭 구분 텍스트만 받습니다. 편집기 안의 좌석 복사와 분리합니다.
+let seatCopyActive=false;
+window.addEventListener('blur',()=>{seatCopyActive=false});
+document.addEventListener('copy',()=>{seatCopyActive=false});
+document.addEventListener('cut',()=>{seatCopyActive=false});
+const rosterKeys=['name','role','phone','duty'];
+function rosterTarget(){
+  return selection.length>1&&oneGroup(itemsAt());
+}
+function orderedPlaces(){
+  // 선택하거나 생성한 순서와 무관하게 도면의 같은 줄을 왼쪽부터 읽습니다.
+  const places=selection.map(i=>({i,...current().items[i]}));
+  return seatBands(places,'y','h').flatMap((line,row)=>
+    line.sort((a,b)=>a.x-b.x||a.y-b.y||a.i-b.i).map((s,col)=>({
+      index:s.i,seat:current().items[s.i],row:row+1,col:col+1
+    })));
+}
+// 좌석 복사 버퍼와 달리 명단만 네 열로 내보냅니다. 빈 행도 좌석 위치를 나타냅니다.
+function rosterClipboard(rows){
+  const asText=value=>{
+    // 일반 텍스트를 수식으로 해석하는 스프레드시트에 대비합니다.
+    const s=/^\s*[=+@-]/.test(value)?"'"+value:value;
+    return /[\t\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  };
+  const asCell=value=>{
+    const content=esc(value)
+      .replace(/^ +| +$| {2,}/gm,spaces=>'<span style="mso-spacerun:yes">'+'&nbsp;'.repeat(spaces.length)+'</span>')
+      .replace(/\n/g,'<br style="mso-data-placement:same-cell">').replace(/\t/g,'&#9;');
+    return '<td x:str style="mso-number-format:&quot;\\@&quot;;white-space:pre-wrap">'+content+'</td>';
+  };
+  const plain=rows.map(row=>row.map(asText).join('\t')).join('\r\n');
+  const html='<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>'+
+    rows.map(row=>'<tr>'+row.map(asCell).join('')+'</tr>').join('')+'</tbody></table>';
+  return {plain,html};
+}
+function putRosterOnCopy(event,payload){
+  if(!event.clipboardData)return false;
+  event.clipboardData.setData('text/plain',payload.plain);
+  event.clipboardData.setData('text/html',payload.html);
+  event.preventDefault();
+  return true;
+}
+function copyRosterBySelection(payload){
+  const oldFocus=document.activeElement;
+  const buffer=document.createElement('textarea');
+  buffer.className='copyBuffer';buffer.readOnly=true;buffer.value=payload.plain;
+  let handled=false;
+  buffer.oncopy=e=>{handled=putRosterOnCopy(e,payload)};
+  document.body.append(buffer);
+  try{
+    buffer.focus({preventScroll:true});buffer.select();
+    return document.execCommand('copy')&&handled;
+  }catch{return false}
+  finally{buffer.remove();oldFocus?.focus({preventScroll:true})}
+}
+function manualRosterCopy(payload){
+  popup('엑셀용 복사','<p>브라우저에서 자동 복사를 허용하지 않았습니다. 아래 명단 전체를 선택한 상태에서 Ctrl+C를 누르거나 기기의 복사 메뉴를 사용하세요.</p>'+
+    '<textarea readonly id="rosterFallback" aria-label="엑셀용 명단" spellcheck="false"></textarea>'+
+    '<p>엑셀에서 시작 셀을 한 번 클릭하고 붙여넣으세요.</p>',button('selectRoster','전체 선택','main'),()=>{
+    const input=$('#rosterFallback');
+    input.value=payload.plain;
+    input.oncopy=e=>{
+      if(input.selectionStart===0&&input.selectionEnd===input.value.length)putRosterOnCopy(e,payload);
+    };
+    const select=()=>{input.focus();input.select()};
+    $('#selectRoster').onclick=select;
+    modal.addEventListener('close',()=>{input.value='';input.oncopy=null},{once:true});
+    select();
+  });
+}
+async function copyRoster(){
+  if(!rosterTarget())return;
+  const dept=current(),places=orderedPlaces();
+  const rows=places.map(({seat})=>rosterKeys.map(key=>(seat[key]||'').replace(/\r\n?/g,'\n')));
+  const payload=rosterClipboard(rows);
+  const done=()=>notify(places.length+'석의 명단을 복사했습니다. 엑셀에서 시작 셀을 선택하고 붙여넣으세요.');
+  seatCopyActive=false;
+  if(navigator.clipboard?.write&&window.ClipboardItem){
+    try{
+      const item=new ClipboardItem({
+        'text/plain':new Blob([payload.plain],{type:'text/plain'}),
+        'text/html':new Blob([payload.html],{type:'text/html'})
+      });
+      await navigator.clipboard.write([item]);done();return;
+    }catch{
+      // 로컬 파일과 내장 브라우저에서는 선택 영역 복사를 시도합니다.
+    }
+  }
+  const ids=new Set(selection);
+  if(current()!==dept||modal.open||preview.open||!rosterTarget()||
+      places.length!==ids.size||!places.every(p=>dept.items[p.index]===p.seat&&ids.has(p.index)))return;
+  if(copyRosterBySelection(payload)){done();return}
+  manualRosterCopy(payload);
+}
+function readRosterRows(text){
+  if(text.length>5000000)throw Error('명단이 너무 큽니다. 선택한 그룹에 넣을 네 열만 복사하세요.');
+  if(text.includes('\0'))throw Error('텍스트로 읽을 수 없는 셀이 있습니다. 엑셀에서 셀 범위를 다시 복사하세요.');
+  const src=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const rows=[];
+  let row=[],cell='',quoted=false;
+  function endCell(){
+    if(row.length===4)throw Error((rows.length+1)+'행의 열이 너무 많습니다. 이름부터 담당 업무까지 네 열만 복사하세요.');
+    row.push(cell.trim());cell='';
+  }
+  // 셀 안의 줄바꿈, 탭, 이중 따옴표는 엑셀에서 큰따옴표로 감싸서 복사합니다.
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(quoted){
+      if(c!=='"')cell+=c;
+      else if(src[i+1]==='"'){cell+='"';i++}
+      else if(i+1===src.length||src[i+1]==='\t'||src[i+1]==='\n')quoted=false;
+      else cell+=c;
+    }else if(c==='"'&&!cell)quoted=true;
+    else if(c==='\t')endCell();
+    else if(c==='\n'){
+      endCell();rows.push(row);row=[];
+      if(rows.length>3001)throw Error('명단이 너무 깁니다. 현재 그룹에 넣을 행만 복사하세요.');
+    }else cell+=c;
+    if(cell.length>6000)throw Error((rows.length+1)+'행에 너무 긴 셀이 있습니다. 셀 구분과 글자 수를 확인하세요.');
+  }
+  if(quoted)throw Error((rows.length+1)+'행의 큰따옴표가 닫히지 않았습니다. 해당 행을 다시 복사하세요.');
+  if(row.length||cell){endCell();rows.push(row)}
+  while(rows.length&&!rows.at(-1).some(Boolean))rows.pop();
+  return rows;
+}
+function rosterPlan(text,places){
+  const rows=readRosterRows(text);
+  if(!rows.length)throw Error('입력할 명단이 없습니다.');
+  const aliases=[
+    ['이름','성명','직원명','이름(성명)'],['직위','직책','직급','직위/직급','직급/직위'],
+    ['내선번호','내선','전화번호','내선전화','내선전화번호'],['담당업무','업무','업무내용','담당업무내용']
+  ];
+  const fields=rows[0].map(v=>aliases.findIndex(names=>names.includes(v.replace(/\s/g,''))));
+  const header=fields.length===4&&!fields.includes(-1)&&new Set(fields).size===4;
+  if(header)rows.shift();
+  else if(fields.filter(n=>n>=0).length>=3)throw Error('머리글을 확인하세요. 이름, 직위, 내선번호, 담당 업무 네 열을 복사하세요.');
+  if(!rows.length)throw Error('머리글 아래에 입력할 데이터가 없습니다.');
+  if(rows.length>places.length)throw Error('명단은 '+rows.length+'행이고 그룹은 '+places.length+'석입니다. '+(rows.length-places.length)+'행을 줄여 주세요. 아직 적용하지 않았습니다.');
+  const entries=rows.map((row,i)=>{
+    const place=places[i],line=i+(header?2:1);
+    if(!row.some(Boolean))return {...place,skip:true};
+    if(row.length!==4)throw Error(line+'행은 '+row.length+'열입니다. 빈 셀도 포함해 네 열을 복사하세요.');
+    const values=rosterKeys.map((key,k)=>{
+      const raw=row[header?fields.indexOf(k):k];
+      const value=key==='duty'?raw:raw.replace(/[\t\n]+/g,' ');
+      if(value.length>fieldLimits[key])throw Error(line+'행 '+fieldNames[key]+' 항목은 '+fieldLimits[key]+'자까지 입력할 수 있습니다.');
+      return value;
+    });
+    const changed=rosterKeys.some((key,k)=>place.seat[key]!==values[k]);
+    const replace=changed&&rosterKeys.some(key=>place.seat[key]);
+    return {...place,values,changed,replace};
+  });
+  const changes=entries.filter(e=>e.changed);
+  return {header,entries,changes,replacing:changes.filter(e=>e.replace).length};
+}
+function applyRoster(plan){
+  if(!plan.changes.length)return notify('이미 같은 명단이 입력되어 있습니다.');
+  remember();
+  for(const {seat,values} of plan.changes){
+    rosterKeys.forEach((key,k)=>{seat[key]=values[k]});
+  }
+  pane('center');draw();props.scrollTop=0;
+  notify(plan.changes.length+'석에 명단을 입력했습니다. Ctrl+Z로 되돌릴 수 있습니다.');
+}
+function openRoster(initial=''){
+  if(!rosterTarget())return;
+  const places=orderedPlaces(),dept=current();
+  const html='<div id="rosterForm">'+
+    '<p class="rosterHelp">엑셀에서 <b>이름, 직위, 내선번호, 담당 업무</b> 순서로 네 열을 복사해 아래에 붙여넣으세요.</p>'+
+    '<textarea id="rosterSource" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="엑셀 명단" placeholder="이곳에 붙여넣기 (Ctrl+V)  ·  머리글 자동 인식"></textarea>'+
+    '<div class="rosterLine"><h3>배치 미리보기</h3><span id="rosterStatus" aria-live="polite"></span></div>'+
+    '<div id="rosterScroll" hidden><table><thead><tr><th scope="col">좌석</th><th scope="col">이름</th><th scope="col">직위</th><th scope="col">내선번호</th><th scope="col">담당 업무</th></tr></thead><tbody id="rosterRows"></tbody></table></div>'+
+    '<p id="rosterInfo"></p></div>';
+  popup('엑셀 명단 붙여넣기',html,button('rosterApply','명단 적용','main',true),()=>{
+    const input=$('#rosterSource'),status=$('#rosterStatus'),info=$('#rosterInfo');
+    const body=$('#rosterRows'),scroll=$('#rosterScroll'),submit=$('#rosterApply'),error=$('.error',modal);
+    let plan=null;
+    function render(){
+      plan=null;error.hidden=true;body.replaceChildren();scroll.hidden=true;
+      submit.disabled=true;submit.textContent='명단 적용';
+      status.textContent=places.length+'석 선택';
+      info.classList.remove('replace');
+      info.textContent='왼쪽 위에서 오른쪽으로 한 줄씩 채웁니다. 빈 행은 한 자리를 건너뜁니다.';
+      if(!input.value)return;
+      try{plan=rosterPlan(input.value,places)}
+      catch(e){error.hidden=false;error.textContent=e.message;return}
+      const {entries,changes,replacing,header}=plan;
+      const filled=entries.filter(e=>!e.skip).length;
+      status.textContent=(header?'머리글 제외 · ':'')+places.length+'석 중 '+filled+'석 입력';
+      body.innerHTML=entries.map(e=>{
+        const pos='<th scope="row">'+e.row+'행 '+e.col+'열</th>';
+        if(e.skip)return '<tr>'+pos+'<td class="skipped" colspan="4">건너뛰기 · 기존 내용 유지</td></tr>';
+        const cells=e.values.map((s,k)=>{
+          const previous=e.seat[rosterKeys[k]];
+          const old=previous&&s!==previous?'<del>'+esc(previous)+'</del>':'';
+          return '<td>'+old+(s?esc(s):'<span class="empty">비움</span>')+'</td>';
+        }).join('');
+        return '<tr>'+pos+cells+'</tr>';
+      }).join('');
+      scroll.hidden=false;scroll.scrollTop=0;scroll.scrollLeft=0;
+      const unchanged=places.length-filled;
+      info.classList.toggle('replace',replacing>0);
+      info.textContent=!changes.length?'입력한 명단과 기존 정보가 같습니다.':
+        (replacing?replacing+'석의 기존 정보가 바뀝니다. 빈 셀은 해당 정보를 지웁니다.':'왼쪽 위에서 오른쪽으로 한 줄씩 채웁니다.')+
+        (unchanged?' 나머지 '+unchanged+'석은 그대로 둡니다.':'');
+      submit.disabled=!changes.length;
+      if(changes.length)submit.textContent=changes.length+'석 적용';
+    }
+    input.value=initial;
+    input.oninput=render;
+    input.onpaste=()=>requestAnimationFrame(()=>{input.scrollLeft=0;input.scrollTop=0});
+    submit.onclick=()=>{
+      if(!plan||!modal.open||current()!==dept||!plan.changes.length)return;
+      modal.close();applyRoster(plan);
+    };
+    input.onkeydown=e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();submit.click()}
+    };
+    modal.addEventListener('close',()=>{
+      input.value='';body.replaceChildren();plan=null;
+      input.oninput=null;input.onpaste=null;input.onkeydown=null;submit.onclick=null;
+    },{once:true});
+    render();
+    input.focus();
+    if(initial)input.select();
+  });
+}
+document.addEventListener('paste',e=>{
+  if(modal.open||preview.open||drag||e.target.closest?.('input,textarea,select,[contenteditable]')||!rosterTarget())return;
+  const text=e.clipboardData?.getData('text/plain')||'';
+  if(!text&&seatBuffer.length){
+    e.preventDefault();insertSeats(seatBuffer);return;
+  }
+  if(!text)return;
+  e.preventDefault();
+  seatCopyActive=false;
+  let plan;
+  try{plan=rosterPlan(text,orderedPlaces())}
+  catch{openRoster(text);return}
+  if(plan.replacing)openRoster(text);
+  else applyRoster(plan);
+});
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const board=$('#board'),stage=$('#stage'), props=$('#props'), modal=$('#dialog'), preview=$('#screen');
+const storagePrefix='seatplan.editor.v1.';
+const geomLabels={x:'가로 위치',y:'세로 위치',w:'너비',h:'높이'};
+const fieldNames={name:'이름',role:'직위',duty:'담당 업무',phone:'내선번호',tag:'표시 문구',zone:'구역명'};
+const defaults={seat:[245,80,'','green'],room:[500,280,'새 구역','gray'],facility:[180,64,'공용 시설','gray'],door:[78,64,'출입구','gray'],label:[160,45,'새 문구','gray'],vertical:[42,150,'구역명','green'],rule:[320,3,'','gray'],contacts:[280,130,'주요 내선','gray'],outline:[300,190,'','gray']};
+const total=p=>p.depts.reduce((n,d)=>n+countSeats(d),0);
+function dept(name,layout='empty'){
+  const items=[shape('room',30,30,1140,600,'','gray')];
+  if(layout!=='empty'){
+    items.push(shape('door',22,285,78,82,'출입구','gray'));
+    items.push(shape('seat',450,70,300,70,'','dark',{role:'팀장'}));
+    const groups=layout==='small'?1:2;
+    for(let g=0;g<groups;g++){
+      const zone=g?'B구역':'A구역',y=groups===1?260:180+g*210,color=g?'blue':'green';
+      items.push(shape('vertical',1060,y,50,170,zone,color));
+      for(let i=0;i<6;i++)items.push(shape('seat',160+i%3*300,y+Math.floor(i/3)*90,280,80,'',color,{zone}));
+    }
+  }
+  return {name,height:660,items};
+}
+
+
+function example(){
+  const a=dept('경영지원팀','large'),b=dept('사업기획팀','small');
+  const names='윤지후 한유진 김지운 장다현 강준호 서유나 최민재 이수현 정하늘 오지안 박시온 문서진 신도현 송지율 노현서 이지오 고다은 권하윤 허지훈 배민지'.split(' ');
+  const duties='총괄 인사·채용 교육·연수 급여·복지 총무 자산관리 사내행사 재무관리 회계 세무 자금운용 구매관리 정산 사업총괄 신규사업 시장조사 사업관리 대외협력 제휴 기획'.split(' ');
+  let k=0;
+  for(const d of [a,b]){
+    for(const it of d.items){
+      if(it.kind==='vertical'||it.zone) {
+        const group=(it.zone||it.name)==='A구역'?(d===a?'인사총무':'사업기획'):'재무회계';
+        if(it.kind==='vertical')it.name=group;
+        else it.zone=group;
+      }
+      if(it.kind!=='seat')continue;
+      it.role=it.role||['사원','과장','대리','주임','대리','사원'][k%6];
+      it.name=names[k];it.phone=String(2101+k);it.duty=it.color==='dark'?'':duties[k];k++;
+    }
+  }
+  a.items.push(shape('label',510,610,180,38,'문서 보관실','gray'));
+  return {version:1,company:'주식회사 한결',title:'부서별 좌석 배치도',depts:[a,b]};
+}
+let data=example(),projectName='본사 배치도 예시',di=0,recordId=null,revision=null;
+let history=[],future=[],sequence='',lastSaved='',exampleMode=true,zoom=1,auto=true,drag=null;
+let toastTimer;
+const current=()=>data.depts[di], selected=()=>current().items[selection[0]];
+const state=()=>JSON.stringify({projectName,data});
+const snapshot=()=>({projectName,data:copy(data),di,selection:[...selection],keepGrid});
+function notify(msg) {
+  clearTimeout(toastTimer);const el=$('#toast');el.textContent=msg;el.hidden=false;
+  toastTimer=setTimeout(()=>el.hidden=true,3200);
+}
+function mark(){
+  const dirty=state()!==lastSaved;
+  $('#saved').textContent=dirty?'저장 전 변경 사항':recordId?'브라우저에 저장됨':exampleMode?'예시 프로젝트':'저장 전';
+  $('#saved').classList.toggle('changed',dirty);
+  $('#undo').disabled=!history.length;$('#redo').disabled=!future.length;
+  document.title=(dirty?'* ':'')+(projectName||'새 프로젝트')+' · 좌석 배치도 편집기';
+}
+function remember(key=''){
+  if(!key||key!==sequence){
+    history.push(snapshot());if(history.length>50)history.shift();
+    future=[];
+  }
+  sequence=key;
+}
+function travel(from,to){
+  if(!from.length)return;
+  to.push(snapshot());
+  ({data,projectName,di,selection,keepGrid}=from.pop());sequence='';draw();
+}
+function pane(name){
+  $('main').dataset.pane=name;
+  $$('.mobile-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.pane===name));
+  fit();
+}
+function fit(){
+  if(!stage.clientWidth)return;
+  const a=getComputedStyle(stage);
+  const width=stage.clientWidth-2*parseFloat(a.paddingLeft);
+  const height=stage.clientHeight-2*parseFloat(a.paddingTop);
+  if(auto)zoom=clamp(Math.min(width/W,height/current().height),.12,1.5);
+  stage.classList.toggle('fitted',W*zoom<=width+1&&current().height*zoom<=height+1);
+  $('#holder').style.width=W*zoom+'px';$('#holder').style.height=current().height*zoom+'px';
+  board.style.transform='scale('+zoom+')';board.style.setProperty('--unit',1/zoom);
+  $('#pct').textContent=Math.round(zoom*100)+'%';
+  $('#in').disabled=zoom>=2;$('#out').disabled=zoom<=.15;
+}
+function setZoom(next){
+  const old=zoom;
+  const x=(stage.scrollLeft+stage.clientWidth/2)/old,y=(stage.scrollTop+stage.clientHeight/2)/old;
+  auto=next===null;
+  if(!auto)zoom=clamp(Math.round(next*100)/100,.15,2);
+  fit();
+  stage.scrollLeft=x*zoom-stage.clientWidth/2;stage.scrollTop=y*zoom-stage.clientHeight/2;
+}
+function hint(){
+  const it=selected();
+  const h=$('#hint');
+  const overlap=showConflicts();
+  const warn=overlap?'다른 좌석과 겹칩니다. 위치를 조정해 주세요.':it&&stage.clientWidth&&$('.chosen.dense',board)?'글자가 작아졌습니다. 항목을 넓혀 주세요.':'';
+  h.classList.toggle('warn',!!warn);
+  h.textContent=warn||(oneGroup(itemsAt())?'Ctrl+V로 엑셀 명단 입력 · 더블 클릭으로 개별 편집':selection.length>1?'드래그로 함께 이동 · Alt 드래그로 복제':boxMode?'좌석을 눌러 선택하거나 해제하세요.':'빈 곳을 드래그해 여러 좌석 선택');
+  if($('#itemWarning')){$('#itemWarning').textContent=warn;$('#itemWarning').hidden=!warn}
+}
+function paint(){
+  const d=current();
+  board.style.height=d.height+'px';
+  board.innerHTML=d.items.map(shapeHtml).join('');
+  chooseMark();fit();if(stage.clientWidth)fitContents(board);hint();
+}
+function chooseMark(){
+  $$('.chosen',board).forEach(n=>n.classList.remove('chosen'));
+  $('.grip',board)?.remove();
+  $('.groupBorder',board)?.remove();
+  const multi=selection.length>1,group=multi&&oneGroup(itemsAt());
+  board.classList.toggle('many',multi);
+  board.classList.toggle('isGroup',group);
+  $('#amount').classList.toggle('multi',multi);
+  $('#amount').textContent=multi?selection.length+(group?'석 그룹':'석 선택'):'총 '+countSeats(current())+'석';
+  for(const i of selection)board.children[i].classList.add('chosen');
+  if(multi){groupBorder(extent(itemsAt()));return}
+  const node=board.children[selection[0]];
+  if(node){
+    const handle=document.createElement('span');
+    handle.className='grip';handle.title='드래그하여 크기 조절';node.append(handle);
+  }
+}
+function navigation(){
+  $('#deptCount').textContent=data.depts.length;
+  $('#departments').innerHTML=data.depts.map((d,i)=>'<button data-dept="'+i+'" class="'+(i===di?'selected':'')+'"><span>'+esc(d.name||'부서 '+(i+1))+'</span><small>'+countSeats(d)+'석</small></button>').join('');
+  $('#deptTitle').textContent=current().name||'부서 '+(di+1);
+  $('#amount').textContent='총 '+countSeats(current())+'석';
+}
+function button(id,label,cls='bordered',disabled=false){
+  return '<button type="button" class="'+cls+'" id="'+id+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+function field(key,label,val,limit,area=false){
+  const attrs=' data-prop="'+key+'" maxlength="'+limit+'" autocomplete="off"';
+  return '<label>'+label+(area?'<textarea'+attrs+'>'+esc(val)+'</textarea>':'<input'+attrs+' value="'+esc(val)+'">')+'</label>';
+}
+const description=it=>it.name||kinds[it.kind];
+function seatFields(it){
+  const f=(k,l=fieldNames[k],a=false)=>field(k,l,it[k],fieldLimits[k],a);
+  return '<div class="row">'+f('name')+f('role')+'</div><div class="row">'+f('phone')+f('tag')+'</div>'+f('duty','담당 업무',true)+f('zone','명단 구역명');
+}
+function editMember(index){
+  const seat=current().items[index];
+  if(seat?.kind!=='seat'||!selection.includes(index))return;
+  popup('좌석 정보 편집',seatFields(seat),button('applyDetails','적용','main'),()=>{
+    const name=$('[data-prop=name]',modal);name.focus();name.select();
+    $('#applyDetails').onclick=()=>{
+      const changes={};
+      for(const input of $$('[data-prop]',modal))if(input.value!==seat[input.dataset.prop])changes[input.dataset.prop]=input.value;
+      modal.close();
+      if(Object.keys(changes).length){
+        remember();Object.assign(seat,changes);draw();
+      }
+    };
+  });
+}
+function showProps(){
+  const d=current(),it=selected(),multi=selection.length>1;
+  const list=d.items.map((v,i)=>'<option value="'+i+'" '+(!multi&&selection[0]===i?'selected':'')+'>'+pad(i+1)+'　'+esc(description(v))+'</option>').join('');
+  const pick='<select id="pick" aria-label="도면 항목 선택"><option value="-1">부서 설정</option>'+list+'</select>';
+  $('#mobilePick').innerHTML=(multi?'<option disabled selected>'+selection.length+'석 선택</option>':'')+'<option value="-1">부서 설정</option>'+list;
+  $('#quickFields').hidden=multi||it?.kind!=='seat';
+  $('#quickCopy').hidden=!multi;
+  $('#openProps').textContent=multi?'일괄 편집':'상세 편집';
+  if(multi)return batchPanel();
+  for(const el of $$('[data-fast]'))el.value=it?.[el.dataset.fast]||'';
+  if(!it){
+    props.innerHTML='<section><div class="subhead"><h2>부서 설정</h2>'+pick+'</div>'+
+      field('dept','부서명',d.name,100)+
+      '<label>도면 높이<input type="number" min="300" max="740" id="height" value="'+d.height+'"></label>'+
+      '<p class="dim">너비 1,200px · 높이 300~740px</p><div class="btns">'+
+      button('moveUp','앞으로','bordered',di===0)+button('moveDown','뒤로','bordered',di===data.depts.length-1)+'</div><div class="btns">'+
+      button('copyDept','부서 복제')+button('delDept','부서 삭제','bordered danger',data.depts.length===1)+'</div></section>'+
+      '<section><div class="subhead"><h2>도면 항목 <span>'+d.items.length+'</span></h2></div><div class="stack">'+d.items.map((v,i)=>'<button data-pick="'+i+'"><small>'+kinds[v.kind]+'</small>'+esc(description(v))+'</button>').join('')+'</div></section>';
+    return;
+  }
+  let html='<section><div class="subhead"><h2>'+kinds[it.kind]+' 속성</h2>'+pick+'</div>';
+  const f=(k,l=fieldNames[k],a=false)=>field(k,l,it[k],fieldLimits[k],a);
+  if(it.kind==='seat'){
+    html+=seatFields(it);
+  }else if(it.kind==='contacts'){
+    html+=f('name','제목')+f('duty','연락처',true)+'<p class="dim">한 줄에 한 곳씩 입력하세요. 예) 안내 데스크 1000</p>';
+  }else if(it.kind!=='rule'){
+    html+=f('name',it.kind==='room'?'구역명':'표시할 글자',it.kind==='label'||it.kind==='facility');
+  }
+  if(!['room','outline','door'].includes(it.kind)){
+    html+='<label>색상<select data-prop="color">'+Object.entries(colors).map(([c,l])=>'<option value="'+c+'" '+(it.color===c?'selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+  }
+  if(it.kind==='rule')html+='<div class="btns">'+button('rotate','가로 · 세로 전환')+'</div>';
+  if(it.kind==='room'||it.kind==='outline')html+='<p class="dim">테두리를 끌어 옮깁니다. 구역 안의 좌석은 독립적으로 움직입니다.</p>';
+  const coord=k=>'<label>'+geomLabels[k]+'<input type="number" step="1" data-num="'+k+'" value="'+it[k]+'"></label>';
+  html+='<p id="itemWarning" class="warning" hidden></p></section><section class="numbersBox"><div class="subhead"><h3>위치와 크기</h3><span class="dim">px</span></div><div class="row">'+coord('x')+coord('y')+'</div><div class="row">'+coord('w')+coord('h')+'</div>'+
+    '<div class="btns">'+button('copyItem','복제')+button('delItem','삭제','bordered danger')+'</div></section>';
+  if(it.kind==='seat'&&data.depts.length>1)html+='<section><h3>다른 부서로 이동</h3><div class="row"><label><select id="dest" aria-label="이동할 부서">'+data.depts.map((v,i)=>di===i?'':'<option value="'+i+'">'+esc(v.name||'부서 '+(i+1))+'</option>').join('')+'</select></label>'+button('moveItem','이동')+'</div></section>';
+  props.innerHTML=html;
+}
+function draw(){
+  $('#projectName').value=projectName;$('#company').value=data.company;$('#title').value=data.title;
+  navigation();showProps();paint();mark();
+}
+function selectItem(i,open=false){
+  if(selection.length>1&&selection.includes(i)&&oneGroup(itemsAt())&&!open)return;
+  setSelection(i<0?[]:[i],open);
+}
+function selectDept(i){
+  di=i;selection=[];sequence='';auto=true;pane('center');draw();
+}
+function bounds(it,d=current()){
+  const min=it.kind==='rule'?2:it.kind==='seat'?48:12;
+  it.w=clamp(Math.round(it.w),min,W);
+  it.h=clamp(Math.round(it.h),it.kind==='rule'?2:it.kind==='seat'?32:12,d.height);
+  it.x=clamp(Math.round(it.x),0,W-it.w);it.y=clamp(Math.round(it.y),0,d.height-it.h);
+}
+function findSpace(it,d,from){
+  const objects=d.items.filter(v=>!['room','rule','outline'].includes(v.kind));
+  const free=(x,y)=>x>=0&&x+it.w<=W-12&&y>=0&&y+it.h<=d.height-12&&!objects.some(v=>x<v.x+v.w+5&&x+it.w+5>v.x&&y<v.y+v.h+5&&y+it.h+5>v.y);
+  if(from){
+    for(const [x,y] of [[from.x+from.w+10,from.y],[from.x,from.y+from.h+10],[from.x-from.w-10,from.y],[from.x,from.y-from.h-10]]){
+      if(free(x,y)){it.x=x;it.y=y;return}
+    }
+  }
+  for(let y=60;y+it.h<=d.height-25;y+=10){
+    for(let x=60;x+it.w<=W-25;x+=10)if(free(x,y)){it.x=x;it.y=y;return}
+  }
+  notify('비어 있는 위치가 부족합니다. 추가한 항목을 옮겨 주세요.');
+}
+function addItem(k,source=null){
+  if(data.depts.reduce((n,d)=>n+d.items.length,0)>=3000)return notify('한 프로젝트에 항목을 3,000개까지 추가할 수 있습니다.');
+  const [w,h,name,color]=defaults[k];
+  const it=source?{...source,x:source.x+25,y:source.y+25}:shape(k,Math.round((W-w)/2),Math.round((current().height-h)/2),w,h,name,color);
+  if(!['room','outline','rule'].includes(k))findSpace(it,current(),source);
+  bounds(it);remember();selection=[current().items.push(it)-1];draw();
+  board.children[selection[0]].scrollIntoView({block:'nearest',inline:'nearest'});
+  if(matchMedia('(max-width:720px)').matches)notify('추가했습니다. 속성에서 내용을 수정하세요.');
+  else {pane('right');const input=$('[data-prop=name]',props);input?.focus();input?.select()}
+}
+function reset(p,name,id=null,rev=null,sample=false){
+  data=p;projectName=name;exampleMode=sample;recordId=id;revision=rev;
+  lastSeatGrid=null;seatCopyActive=false;
+  di=0;const first=current().items.findIndex(x=>x.kind==='seat');
+  selection=first<0?[]:expandGroups([first]);seatBuffer=[];$('#pasteItems').hidden=true;keepGrid=true;fixedCorner='nw';setBoxMode(false);
+  history=[];future=[];sequence='';auto=true;lastSaved=id||sample?state():'';
+  pane('center');draw();
+}
+function popup(title,html,actions='',callback){
+  $('#toast').hidden=true;
+  $('#dialogInner').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html+'<p class="error" role="alert" hidden></p><div class="btns">'+button('dismiss','닫기')+actions+'</div>';
+  if(!modal.open)modal.showModal();
+  $('#dismiss').onclick=()=>modal.close();
+  modal.scrollTop=0;
+  if(callback)callback();
+}
+function ask(title,msg,ok,cb){
+  popup(title,'<p>'+esc(msg)+'</p>',button('yes',ok,'main confirmDanger'),()=>{
+    $('#yes').onclick=()=>{modal.close();cb()};
+  });
+}
+function replaceProject(cb){
+  if(lastSaved!==state())ask('저장하지 않은 변경 사항','현재 작업을 닫으면 저장 전 변경 사항이 사라집니다. 저장하려면 이 창을 닫고 저장을 눌러 주세요.','저장하지 않고 계속',cb);
+  else cb();
+}
+function createDeptOrProject(isNew){
+  if(!isNew&&data.depts.length>=80)return notify('프로젝트마다 부서를 80개까지 추가할 수 있습니다.');
+  popup(isNew?'새 프로젝트':'부서 추가',
+    (isNew?'<label>프로젝트 이름<input autocomplete="off" id="newName" maxlength="100" value="새 좌석 배치도"></label><label>회사명<input autocomplete="off" maxlength="100" id="newCompany" placeholder="회사명 입력"></label>':'')+
+    '<label>부서명<input autocomplete="off" id="newDept" maxlength="100" value="부서 '+(isNew?1:data.depts.length+1)+'"></label><label>시작 배치<select id="arrange"><option value="empty">빈 도면</option><option value="small">7석 · 팀장석과 2행 3열</option><option value="large">13석 · 팀장석과 2개 구역</option></select></label>',
+    button('make',isNew?'시작하기':'추가','main'),()=>{
+      const first=$(isNew?'#newName':'#newDept');first.focus();first.select();
+      $('#make').onclick=()=>{
+        const d=dept($('#newDept').value.trim()||'새 부서',$('#arrange').value);
+        if(isNew){
+          const name=$('#newName').value.trim()||'새 좌석 배치도', company=$('#newCompany').value.trim()||'회사명';
+          modal.close();replaceProject(()=>reset({version:1,company,title:'부서별 좌석 배치도',depts:[d]},name));
+        }else{
+          modal.close();remember();data.depts.push(d);selectDept(data.depts.length-1);
+        }
+      };
+    });
+}
+function shiftDept(n){
+  const dest=di+n;
+  if(dest<0||dest>=data.depts.length)return;
+  remember();[data.depts[di],data.depts[dest]]=[data.depts[dest],data.depts[di]];di=dest;draw();
+}
+
+function storageError(err){
+  const msg=err.name==='QuotaExceededError'?'저장 공간이 부족합니다.':'브라우저의 로컬 저장소를 사용할 수 없습니다.';
+  popup('저장소 확인','<p>'+msg+' 작업을 보관하려면 HTML을 내려받으세요.</p>');
+}
+function save(asNew=false){
+  const name=projectName.trim();
+  if(!name)return notify('프로젝트 이름을 입력해 주세요.');
+  let clean;
+  try{clean=validate(data)}catch(err){notify(err.message);return}
+  try{
+    if(recordId&&!asNew){
+      const prior=localStorage.getItem(recordId);
+      if(!prior||JSON.parse(prior).revision!==revision){
+        popup('다른 창에서 변경된 프로젝트','<p>기존 저장본이 바뀌었거나 삭제되었습니다. 현재 작업은 복사본으로 저장하세요.</p>',button('fork','복사 저장','main'),()=>{
+          $('#fork').onclick=()=>{modal.close();copySave()};
+        });
+        return;
+      }
+    }
+    const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+    const id=recordId&&!asNew?recordId:storagePrefix+uid();
+    const rev=uid();
+    localStorage.setItem(id,JSON.stringify({name,revision:rev,time:Date.now(),data:clean}));
+    recordId=id;revision=rev;projectName=name;$('#projectName').value=name;
+    lastSaved=state();sequence='';mark();notify('이 브라우저에 프로젝트를 저장했습니다.');
+  }catch(err){storageError(err)}
+}
+function copySave(){
+  popup('프로젝트 복사 저장','<label>새 프로젝트 이름<input id="copyName" maxlength="100" autocomplete="off" value="'+esc((projectName.slice(0,96)+' 복사본'))+'"></label>',button('fork','복사 저장','main'),()=>{
+    const el=$('#copyName');el.select();
+    $('#fork').onclick=()=>{
+      if(!el.value.trim())return el.focus();
+      projectName=el.value.trim();$('#projectName').value=projectName;modal.close();mark();save(true);
+    };
+  });
+}
+function records(){
+  let rows=[];
+  try{
+    for(let j=0;j<localStorage.length;j++){
+      const id=localStorage.key(j);
+      if(!id?.startsWith(storagePrefix))continue;
+      try{
+        const r=JSON.parse(localStorage.getItem(id));
+        const d=validate(r.data);
+        rows.push({id,name:String(r.name).slice(0,100),time:r.time,summary:d.depts.length+'개 부서 · '+total(d)+'석'});
+      }catch{rows.push({id,name:'읽을 수 없는 저장본',time:0,summary:'형식 오류'})}
+    }
+  }catch(e){storageError(e);return}
+  rows.sort((a,b)=>b.time-a.time);
+  popup('저장한 프로젝트','<p>현재 브라우저의 로컬 저장소에 있는 프로젝트입니다.</p>'+
+    (rows.map((r,i)=>'<div class="projectRow"><button data-load="'+i+'">'+esc(r.name)+'<small>'+esc(r.summary)+(r.time?' · '+esc(new Date(r.time).toLocaleString('ko-KR')):'')+'</small></button><button class="danger" data-remove="'+i+'">삭제</button></div>').join('')||
+    '<p>저장한 프로젝트가 없습니다. 다른 기기에서 내려받은 파일은 HTML 열기로 불러오세요.</p>'));
+  $$('[data-load]',modal).forEach(b=>b.onclick=()=>{
+    const target=rows[Number(b.dataset.load)];
+    let r,p;
+    try{
+      r=JSON.parse(localStorage.getItem(target.id));p=validate(r.data);
+    }catch{popup('불러오기 실패','<p>저장본이 없거나 데이터가 손상되었습니다. 현재 작업은 유지됩니다.</p>');return}
+    modal.close();
+    replaceProject(()=>reset(p,String(r.name).slice(0,100),target.id,r.revision));
+  });
+  $$('[data-remove]',modal).forEach(b=>b.onclick=()=>{
+    const r=rows[Number(b.dataset.remove)];
+    ask('저장본 삭제','“'+r.name+'” 프로젝트를 이 브라우저에서 삭제합니다. 내려받은 파일은 유지됩니다.','삭제',()=>{
+      try{
+        localStorage.removeItem(r.id);
+        if(r.id===recordId){recordId=null;revision=null;lastSaved='';mark()}
+        records();
+      }catch(e){storageError(e)}
+    });
+  });
+}
+function importHTML(file){
+  if(!file)return;
+  parseFile(file).then(p=>replaceProject(()=>{
+    reset(p,file.name.replace(/\.html?$/i,'').slice(0,100)||'가져온 프로젝트');
+    notify(p.depts.length+'개 부서, '+total(p)+'석을 열었습니다. 보관하려면 저장을 눌러 주세요.');
+  })).catch(e=>popup('HTML 열기 실패','<p>'+esc(e.message)+'</p><p>기존 작업은 그대로 유지됩니다.</p>'));
+}
+function output(look){
+  let html;
+  try{html=exportPage(data)}catch(e){notify(e.message);return}
+  if(look){
+    const frame=$('iframe',preview);
+    frame.srcdoc=html.replace('<body translate=', '<body data-preview="'+di+'" translate=');preview.showModal();return;
+  }
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  link.download=((data.company+' '+data.title).trim().replace(/[\\/:*?"<>|\x00-\x1F]/g,'_').slice(0,130)||'좌석 배치도')+'.html';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  notify('단일 HTML 파일의 다운로드를 요청했습니다.');
+}
+function help(){
+  popup('사용 방법','<h3>배치 편집</h3><p>부서를 선택한 뒤 좌석이나 시설을 추가하세요. 도면에서 끌어 옮기고 오른쪽 아래 모서리로 크기를 조절할 수 있습니다. 작은 화면에서는 항목을 두 번 누르거나 속성 탭을 여세요.</p>'+
+  '<h3>좌석 일괄 추가</h3><p>가로는 한 줄의 좌석 수, 세로는 줄 수입니다. 좌석 하나의 너비와 높이, 좌석 테두리 사이의 간격을 픽셀 단위로 입력하세요. 예를 들어 가로 3개, 세로 2개로 설정하면 6석을 만듭니다.</p>'+
+  '<p>미리보기에서 원하는 위치를 누르거나 녹색 좌석을 끌어 옮기세요. 기존 항목과 겹치는 좌석은 주황색으로 표시됩니다. 두 석 이상 추가하면 자동으로 한 그룹이 되며 실행 취소 한 번으로 전체를 되돌릴 수 있습니다.</p>'+
+  '<h3>엑셀 명단 붙여넣기</h3><p>이름, 직위, 내선번호, 담당 업무 순서로 엑셀의 네 열을 복사하세요. 그룹을 선택하고 Ctrl+V를 누르면 왼쪽 위에서 오른쪽으로 채운 뒤 다음 줄로 넘어갑니다. 머리글은 자동으로 제외합니다.</p>'+
+  '<p>빈 좌석은 바로 입력하고 기존 정보를 바꾸기 전에는 미리보기를 엽니다. 먼저 확인하려면 그룹의 엑셀 명단 붙여넣기를 누르세요. 모바일에서는 일괄 편집에서 열 수 있습니다.</p>'+
+  '<p>빈 행은 한 자리 건너뛰고 남은 좌석은 유지합니다. 이름 등 일부 셀만 비어 있으면 해당 칸은 비웁니다. 행 수가 좌석보다 많으면 명단을 줄인 뒤 적용하세요. 전체 입력은 Ctrl+Z 한 번으로 취소할 수 있습니다.</p>'+
+  '<h3>엑셀용 복사</h3><p>그룹을 선택하고 엑셀용 복사 또는 Ctrl+Alt+C를 누르세요. 엑셀에서 시작 셀을 한 번 클릭하고 Ctrl+V를 누르면 이름, 직위, 내선번호, 담당 업무 순서로 채워집니다. 왼쪽 위부터 한 줄씩 복사하며 머리글은 제외하고 빈 좌석도 한 행을 차지합니다.</p>'+
+  '<p>엑셀용 복사는 네 열의 정보를 기기 클립보드에 넣습니다. 일반 텍스트로 붙여넣을 때 내선번호 앞의 0을 유지하려면 엑셀에서 세 번째 열의 셀 서식을 텍스트로 지정하세요.</p>'+
+  '<h3>여러 좌석 선택</h3><p>빈 곳을 드래그하면 선택 범위에 걸치는 좌석을 모두 선택합니다. Shift 또는 Ctrl을 누르고 클릭하면 좌석을 추가하거나 뺄 수 있습니다. 터치 화면에서는 다중 선택을 켜고 좌석을 눌러 주세요.</p>'+
+  '<p>선택한 좌석을 함께 끌어 옮기거나 Alt를 누르고 끌어 복제합니다. Ctrl+C와 Ctrl+V로 다른 부서에 붙여넣을 수 있습니다. 복사한 좌석은 편집기 안에만 보관하며 프로젝트를 바꾸면 지워집니다.</p>'+
+  '<h3>좌석 그룹</h3><p>좌석을 두 개 이상 선택한 뒤 그룹 묶기를 누르세요. 이후 그룹 안의 좌석 하나를 선택하면 전체가 함께 선택됩니다. 좌석을 두 번 누르거나 선택 목록의 이름을 누르면 그 좌석의 정보만 수정할 수 있습니다.</p>'+
+  '<p>그룹 해제를 누르면 각 좌석을 따로 옮길 수 있습니다. 여러 그룹을 한 그룹으로 묶으면 기존 그룹은 하나로 합쳐집니다. 그룹 정보는 프로젝트와 내려받은 HTML에 저장됩니다.</p>'+
+  '<h3>그룹 간격 조절</h3><p>그룹을 선택하고 가로 간격과 세로 간격 중 바꿀 값만 입력하세요. 간격 적용이나 Enter를 누르면 좌석 크기를 유지한 채 각 행과 열에서 좌석 테두리 사이가 입력한 픽셀 수로 맞춰집니다. 0을 입력하면 테두리가 맞닿습니다.</p>'+
+  '<p>혼합은 기존 간격이 서로 다르다는 뜻입니다. 빈칸은 그대로 둡니다. 각 줄의 왼쪽 또는 위쪽 좌석을 기준으로 하며 도면을 벗어날 때만 그룹을 안쪽으로 옮깁니다.</p>'+
+  '<h3>그룹 비율 조절</h3><p>그룹의 네 모서리 중 하나를 끌면 반대쪽 모서리가 고정되고 좌석과 간격이 같은 비율로 바뀝니다. Shift를 누르면 5%씩 조절하고, Alt를 누르면 그룹 중앙을 고정합니다. Esc를 누르면 취소합니다.</p>'+
+  '<p>정확한 크기가 필요하면 그룹 비율 조절에서 고정점과 배율을 선택하세요. 적용할 때마다 현재 크기가 100%가 됩니다. 좌석 하나의 최소 크기는 48 × 32 px이며 도면 가장자리까지만 확대할 수 있습니다.</p>'+
+  '<p>다른 좌석과 겹치는 좌석은 붉은 테두리로 표시합니다. 도면 아래의 겹침 버튼을 누르면 해당 부서의 겹친 좌석을 찾아갈 수 있습니다.</p>'+
+  '<h3>크기와 정렬</h3><p>처음 선택한 좌석의 크기가 표시됩니다. 기준 좌석을 고르거나 값을 직접 입력한 뒤 너비 맞춤, 높이 맞춤 또는 둘 다 맞춤을 누르세요. 작은 화면에서는 일괄 편집에서 사용할 수 있습니다.</p>'+
+  '<p>정렬은 선택 영역의 가장자리나 중앙을 기준으로 합니다. 행과 열 유지가 켜지면 같은 행이나 열끼리 맞춥니다. 간격은 좌석 테두리 사이의 빈 공간을 기준으로 나눕니다.</p>'+
+  '<h3>저장과 공유</h3><p>저장은 현재 브라우저의 로컬 저장소에만 기록합니다. 브라우저 프로필이나 파일 경로를 바꾸면 저장 목록이 달라질 수 있습니다. 중요한 작업은 HTML로 내려받으세요.</p>'+
+  '<p>완성본에는 모든 부서의 이름, 내선 등 도면 정보가 들어갑니다. 내려받은 파일을 HTML 열기로 다시 편집할 수 있습니다. 프로젝트 이름과 실행 취소 기록은 포함되지 않습니다.</p>'+
+  '<h3>단축키</h3><p>방향키로 1px 이동 · Shift와 함께 10px 이동<br>Ctrl+G 그룹 묶기 · Ctrl+Shift+G 그룹 해제<br>Ctrl+D 복제 · Delete 삭제 · Esc 선택 해제<br>Ctrl+Z 실행 취소 · Ctrl+Shift+Z 다시 실행<br>Ctrl+S 프로젝트 저장</p>');
+}
+const actions={
+  addGrid:openSeatGrid,
+  pasteRoster:()=>openRoster(),copyRoster,
+  new:()=>createDeptOrProject(true),addDept:()=>createDeptOrProject(false),save:()=>save(),saveAs:copySave,projects:records,
+  import:()=>$('#file').click(),preview:()=>output(true),download:()=>output(false),guide:help,
+  undo:()=>travel(history,future),redo:()=>travel(future,history),
+  out:()=>setZoom(zoom-.1),in:()=>setZoom(zoom+.1),pct:()=>setZoom(1),fit:()=>setZoom(null),
+  editDept:()=>selectItem(-1,true),moveUp:()=>shiftDept(-1),moveDown:()=>shiftDept(1),
+  copyDept:()=>{
+    if(data.depts.length>=80||data.depts.reduce((n,d)=>n+d.items.length,0)+current().items.length>3000)return notify('프로젝트의 부서 또는 항목 수 한도를 초과합니다.');
+    const d=copy(current());d.name=d.name.slice(0,95)+' 복사본';remember();data.depts.splice(di+1,0,d);selectDept(di+1);
+  },
+  delDept:()=>{if(data.depts.length>1)ask('부서 삭제','“'+current().name+'” 부서와 안에 있는 항목을 삭제할까요?','삭제',()=>{
+    remember();data.depts.splice(di,1);selectDept(Math.max(0,di-1));
+  })},
+  multiMode:()=>setBoxMode(!boxMode),clearGroup:()=>selectItem(-1),
+  groupSeats:()=>changeGrouping(false),ungroupSeats:()=>changeGrouping(true),
+  applyScale,applyGaps,overlaps:inspectConflicts,
+  matchWidth:()=>matchSize('w'),matchHeight:()=>matchSize('h'),matchBoth:()=>matchSize('wh'),
+  copySeats,pasteItems:()=>insertSeats(seatBuffer),quickCopy:()=>insertSeats(itemsAt()),
+  copyItem:()=>selection.length>1?insertSeats(itemsAt()):addItem(selected().kind,selected()),delItem:deleteSelection,
+  equalX:()=>arrange('x','equal'),equalY:()=>arrange('y','equal'),
+  copyTo:()=>insertSeats(itemsAt(),null,Number($('#dest').value)),
+  moveItem:()=>{
+    const to=Number($('#dest').value),dest=data.depts[to],it=selected();
+    if(selection.length>1)return insertSeats(itemsAt(),null,to,true);
+    remember();current().items.splice(selection[0],1);findSpace(it,dest);bounds(it,dest);
+    di=to;selection=[dest.items.push(it)-1];auto=true;pane('center');draw();
+  },
+  rotate:()=>{const it=selected();remember();[it.w,it.h]=[it.h,it.w];bounds(it);draw()},
+  more:()=>popup('항목 추가','<div class="choices">'+['vertical','outline','contacts'].map(k=>'<button data-extra="'+k+'">'+kinds[k]+'</button>').join('')+'</div>'),
+  endPreview:()=>preview.close(),openProps:()=>{pane('right');props.scrollTop=0}
+};
+$('#mobilePick').onchange=e=>{
+  selectItem(Number(e.target.value));
+  board.children[selection[0]]?.scrollIntoView({block:'nearest',inline:'nearest'});
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const attr=b.dataset;
+  if(attr.align)arrange(attr.align[0],Number(attr.align[1]));
+  else if(attr.pane)pane(attr.pane);
+  else if(attr.dept!=null)selectDept(Number(attr.dept));
+  else if(attr.add)addItem(attr.add);
+  else if(attr.extra){modal.close();addItem(attr.extra)}
+  else if(attr.pick!=null)selectItem(Number(attr.pick),true);
+  else if(attr.detail!=null)editMember(Number(attr.detail));
+  else if(Object.hasOwn(actions,b.id))actions[b.id]();
+});
+preview.onclose=()=>$('iframe',preview).removeAttribute('srcdoc');
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';importHTML(f)};
+window.addEventListener('dragover',e=>{
+  e.preventDefault();
+  if(!modal.open&&!preview.open&&e.dataTransfer.types.includes('Files'))$('#drop').hidden=false;
+});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').hidden=true});
+window.addEventListener('drop',e=>{
+  e.preventDefault();$('#drop').hidden=true;
+  if(!modal.open&&!preview.open)importHTML(e.dataTransfer.files[0]);
+});
+document.addEventListener('focusout',()=>{sequence=''});
+document.addEventListener('input',e=>{
+  const el=e.target,key=el.dataset.prop;
+  if(modal.contains(el))return;
+  if(el.dataset.gap){gapPreview();return}
+  if(el.id==='groupPercent'){checkScale();return}
+  if(el.dataset.fast&&selected()){
+    const target=$('[data-prop="'+el.dataset.fast+'"]',props);
+    target.value=el.value;target.dispatchEvent(new Event('input',{bubbles:true}));return;
+  }
+  if(['projectName','company','title'].includes(el.id)){
+    remember(el.id);
+    if(el.id==='projectName')projectName=el.value;
+    else data[el.id]=el.value;
+    mark();
+  }else if(key){
+    const si=selection[0];
+    remember(di+':'+si+':'+key);
+    if(key==='dept'){current().name=el.value;navigation()}
+    else{
+      selected()[key]=el.value;
+      $('#pick').selectedOptions[0].textContent=pad(si+1)+'　'+description(selected());
+      $('#mobilePick').selectedOptions[0].textContent=$('#pick').selectedOptions[0].textContent;
+      const quick=$('[data-fast="'+key+'"]');if(quick&&quick.value!==el.value)quick.value=el.value;
+      paint();
+    }
+    mark();
+  }
+});
+props.addEventListener('change',e=>{
+  const el=e.target,it=selected();
+  if(el.id==='scaleAnchor'){fixedCorner=el.value;checkScale();return}
+  if(el.id==='sizeBase')return useSizeBase();
+  if(el.id==='keepGrid'){keepGrid=el.checked;batchPanel();hint();return}
+  if(el.id==='pick')return selectItem(Number(el.value));
+  if(el.dataset.num&&it){
+    if(Number.isFinite(el.valueAsNumber)){
+      remember();it[el.dataset.num]=el.valueAsNumber;bounds(it);
+    }
+    paint();syncCoords();mark();
+  }
+  if(el.id==='height'){
+    const min=Math.max(300,...current().items.map(n=>n.y+n.h));
+    const h=clamp(Math.round(el.valueAsNumber||current().height),min,740);
+    if(h!==Number(el.value))notify('항목을 모두 포함하는 높이로 조정했습니다.');
+    if(h!==current().height){remember();current().height=h;paint();mark()}
+    el.value=h;
+  }
+});
+function syncCoords(){
+  const it=selected();
+  for (const input of $$('[data-num]',props))input.value=it[input.dataset.num];
+}
+function diagramPoint(e){
+  const box=board.getBoundingClientRect();
+  return {x:(e.clientX-box.left)/zoom,y:(e.clientY-box.top)/zoom};
+}
+function dragRegion(start,end){
+  const left=clamp(Math.min(start.x,end.x),0,W),top=clamp(Math.min(start.y,end.y),0,current().height);
+  return {x:left,y:top,w:Math.max(0,Math.min(W,Math.max(start.x,end.x))-left),h:Math.max(0,Math.min(current().height,Math.max(start.y,end.y))-top)};
+}
+function startGesture(e){
+  if(e.button!==0||drag||e.isPrimary===false)return;
+  if(document.activeElement.matches('input,textarea,select'))document.activeElement.blur();
+  // 작은 화면에서 브라우저가 빈 곳의 터치를 가까운 좌석으로 보정하는 경우를 피합니다.
+  const hit=e.pointerType==='touch'?document.elementFromPoint(e.clientX,e.clientY)||e.target:e.target;
+  const node=hit.closest('.part');
+  const id=node?Number(node.dataset.index):-1;
+  const seat=node?.matches('.seat');
+  const add=e.shiftKey||e.ctrlKey||e.metaKey;
+  const start=diagramPoint(e);
+  const resize=hit.matches('.grip');
+  const corner=hit.closest('.groupCorner')?.dataset.corner;
+  const isBox=!corner&&(!node||(!seat&&(boxMode||add)));
+  e.preventDefault();
+  drag={id:e.pointerId,start,moved:false,add,box:isBox,resize,corner,initial:selection.slice(),index:id,
+    cx:e.clientX,cy:e.clientY,scrollX:stage.scrollLeft,scrollY:stage.scrollTop,zoom};
+  if(!isBox&&!corner){
+    drag.toggle=!resize&&seat&&(add||boxMode);
+    drag.clone=!resize&&seat&&e.altKey;
+    if(!selection.includes(id)&&!drag.toggle)selectItem(id);
+    drag.collapse=selection.length>1&&selection.includes(id)&&!drag.toggle&&!drag.clone;
+  }
+  stage.setPointerCapture(e.pointerId);
+}
+function marquee(d,end){
+  const r=dragRegion(d.start,end),mark=$('#marquee');
+  mark.hidden=false;
+  setRect(mark,{x:r.x*zoom,y:r.y*zoom,w:r.w*zoom,h:r.h*zoom});
+  const hits=new Set(d.add?d.initial.filter(i=>current().items[i].kind==='seat'):[]);
+  current().items.forEach((it,i)=>{
+    if(it.kind!=='seat')return;
+    if(r.w>0&&r.h>0&&intersects(r,it))hits.add(i);
+  });
+  for(const i of expandGroups(hits))hits.add(i);
+  current().items.forEach((it,i)=>{
+    if(it.kind==='seat')board.children[i].classList.toggle('inRange',hits.has(i));
+  });
+  d.hits=[...hits];
+  $('#amount').textContent=hits.size+'석 선택';
+}
+function previewGesture(e){
+  const d=drag;
+  if(!d||d.id!==e.pointerId)return;
+  const dx=(e.clientX-d.cx+stage.scrollLeft-d.scrollX)/d.zoom;
+  const dy=(e.clientY-d.cy+stage.scrollTop-d.scrollY)/d.zoom;
+  if(!d.moved){
+    if(Math.hypot(dx,dy)*d.zoom<3)return;
+    d.moved=true;
+    if(d.box)stage.classList.add('sweeping');
+    else{
+      if(d.toggle&&!selection.includes(d.index))toggleSeat(d.index);
+      d.orig=itemsAt();d.rect=extent(d.orig);
+      d.nodes=selection.map(i=>board.children[i]);
+      if(d.corner){
+        d.contents=d.nodes.map(n=>n.firstElementChild);
+        stage.dataset.scaling=d.corner;
+        $('#toast').hidden=true;
+      }
+      if(d.clone){
+        d.nodes=d.nodes.map(n=>{
+          const ghost=n.cloneNode(true);
+          $('.grip',ghost)?.remove();ghost.classList.remove('chosen');ghost.classList.add('ghost');
+          board.append(ghost);return ghost;
+        });
+      }
+    }
+  }
+  if(d.box){marquee(d,{x:d.start.x+dx,y:d.start.y+dy});return}
+  if(d.corner){resizeGroup(d,dx,dy,e);return}
+  const step=$('#snap').checked&&!e.altKey?10:1;
+  const snap=n=>Math.round(n/step)*step;
+  const r=d.rect;
+  if(d.resize){
+    const o=d.orig[0],it={...o,w:Math.min(W-o.x,snap(o.w+dx)),h:Math.min(current().height-o.y,snap(o.h+dy))};
+    if(it.kind==='rule')it[o.w>o.h?'h':'w']=Math.min(o.w,o.h);
+    bounds(it);d.next=[it];
+  }else{
+    // 한 번 계산한 이동량을 모든 좌석에 동일하게 적용합니다.
+    const delta=(origin,dist)=>Math.abs(dist)<.5?0:snap(origin+dist)-origin;
+    d.delta=moveDelta(r,delta(r.x,dx),delta(r.y,dy));
+    d.next=translated(d.orig,d.delta);
+  }
+  d.next.forEach((it,i)=>setRect(d.nodes[i],it));
+  if(d.next.length>1){const area=extent(d.next);groupBorder(area);drawMetrics(area)}
+  else for(const n of $$('[data-num]',props))n.value=d.next[0][n.dataset.num];
+}
+function finishGesture(e,cancel=false){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!cancel)previewGesture(e);
+  const d=drag;drag=null;
+  if(stage.hasPointerCapture(d.id))stage.releasePointerCapture(d.id);
+  stage.classList.remove('sweeping');
+  delete stage.dataset.scaling;
+  $('#scaleReadout').hidden=true;
+  $('#marquee').hidden=true;
+  $$('.inRange',board).forEach(n=>n.classList.remove('inRange'));
+  if(cancel){selection=d.initial;draw();return}
+  if(d.box){
+    if(d.moved)setSelection(d.hits);
+    else if(!d.add)selectItem(-1);
+  }else if(!d.moved){
+    if(d.toggle)toggleSeat(d.index);
+    else if(d.collapse)selectItem(d.index);
+  }else if(d.clone){
+    paint();
+    insertSeats(d.orig,d.delta);
+  }else{
+    applyPositions(d.next);draw();
+  }
+  if(matchMedia('(min-width:721px) and (max-width:960px)').matches&&$('main').dataset.pane==='left')pane('right');
+}
+stage.addEventListener('pointerdown',startGesture);
+// 도면 편집 중에는 브라우저가 빠른 드래그를 관성 스크롤로 처리해 다음 탭을 누락하지 않도록 합니다.
+stage.addEventListener('touchmove',e=>{
+  if(e.cancelable&&e.touches.length===1&&drag&&(!drag.box||boxMode||stage.classList.contains('fitted')))e.preventDefault();
+},{passive:false});
+stage.addEventListener('pointermove',previewGesture);
+stage.addEventListener('pointerup',e=>finishGesture(e));
+stage.addEventListener('lostpointercapture',e=>finishGesture(e,true));
+stage.addEventListener('pointercancel',e=>finishGesture(e,true));
+stage.addEventListener('dblclick',e=>{
+  if(boxMode||document.elementFromPoint(e.clientX,e.clientY)?.closest('.groupCorner'))return;
+  if(selection.length>1){
+    const seat=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board .seat');
+    if(seat)editMember(Number(seat.dataset.index));
+    return;
+  }
+  if(selection.length!==1)return;
+  pane('right');const n=$('[data-prop=name]',props);n?.focus();n?.select();
+});
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||modal.open||preview.open)return;
+  const modifier=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
+  if(drag){
+    if(key==='escape'){e.preventDefault();finishGesture({pointerId:drag.id},true)}
+    return;
+  }
+  if(modifier&&key==='s'){e.preventDefault();save();return}
+  if(key==='enter'&&e.target.dataset.gap){e.preventDefault();applyGaps();return}
+  if(key==='enter'&&e.target.id==='groupPercent'){e.preventDefault();applyScale();return}
+  if(key==='enter'&&e.target.dataset.size){e.preventDefault();matchSize('wh');return}
+  if(modifier&&key==='g'&&selection.length>1&&!e.target.closest('textarea,input:not([data-size])')){
+    e.preventDefault();if(!e.repeat)changeGrouping(e.shiftKey);return;
+  }
+  if(e.target.closest('input,select,textarea'))return;
+  if(modifier&&(key==='z'||key==='y')){e.preventDefault();(e.shiftKey||key==='y'?actions.redo:actions.undo)();return}
+  if(modifier&&key==='a'){e.preventDefault();selectAllSeats();return}
+  if(modifier&&key==='v'&&seatBuffer.length&&(seatCopyActive||!rosterTarget())){
+    e.preventDefault();insertSeats(seatBuffer);return;
+  }
+  if(key==='escape'){setBoxMode(false);selectItem(-1);return}
+  if(!selected())return;
+  if(modifier&&e.altKey&&(key==='c'||e.code==='KeyC')&&rosterTarget()){
+    e.preventDefault();if(!e.repeat)copyRoster();return;
+  }
+  if(modifier&&!e.altKey&&key==='c'&&selected().kind==='seat'&&!window.getSelection()?.toString()){
+    e.preventDefault();copySeats();return;
+  }
+  if(key==='delete'||key==='backspace'){e.preventDefault();deleteSelection();return}
+  if(modifier&&key==='d'){e.preventDefault();actions.copyItem();return}
+  const direction={arrowup:[0,-1],arrowdown:[0,1],arrowright:[1,0],arrowleft:[-1,0]}[key];
+  if(direction){
+    e.preventDefault();
+    const step=e.shiftKey?10:1,items=itemsAt(),area=extent(items);
+    const delta=moveDelta(area,direction[0]*step,direction[1]*step);
+    if(applyPositions(translated(items,delta),'move')){
+      selection.forEach(i=>setRect(board.children[i],current().items[i]));
+      if(items.length>1)groupBorder(extent(itemsAt()));
+      syncCoords();hint();mark();
+    }
+  }
+});
+
+window.addEventListener('beforeunload',e=>{
+  if(lastSaved!==state()){e.preventDefault();e.returnValue=true}
+});
+new ResizeObserver(()=>{fit();if(stage.clientWidth)fitContents(board)}).observe(stage);
+lastSaved=state();
+draw();
+
+})();
+</script>
+</body>
+</html>

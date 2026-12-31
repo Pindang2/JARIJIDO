@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "company": "회사명",
+  "title": "부서별 좌석 배치도",
+  "depts": [
+    {
+      "name": "경영지원팀",
+      "height": 660,
+      "items": [
+        {"kind":"room","x":30,"y":30,"w":1140,"h":600,"color":"gray"},
+        {"kind":"door","x":22,"y":290,"w":80,"h":80,"color":"gray","name":"출입구"},
+        {"kind":"seat","x":190,"y":240,"w":260,"h":80,"color":"green","groupId":1},
+        {"kind":"seat","x":470,"y":240,"w":260,"h":80,"color":"green","groupId":1},
+        {"kind":"seat","x":750,"y":240,"w":260,"h":80,"color":"green","groupId":1},
+        {"kind":"seat","x":190,"y":340,"w":260,"h":80,"color":"green","groupId":1},
+        {"kind":"seat","x":470,"y":340,"w":260,"h":80,"color":"green","groupId":1},
+        {"kind":"seat","x":750,"y":340,"w":260,"h":80,"color":"green","groupId":1}
+      ]
+    }
+  ]
+}
